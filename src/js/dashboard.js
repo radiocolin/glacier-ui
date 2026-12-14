@@ -74,11 +74,23 @@ export function initDashboards(root = document) {
       document.querySelector('.gl-dashboard');
     btn.setAttribute('aria-haspopup', 'dialog');
     btn.setAttribute('aria-expanded', 'false');
-    btn.addEventListener('click', () => {
+    const toggle = () => {
       const dash = target();
       if (!dash) return;
       dash.hidden ? openDashboard(dash, btn) : closeDashboard(dash);
-    });
+    };
+    // A desktop icon opens on double-click (a tap on touch screens), like
+    // the other icons; anything else on a click.
+    if (btn.classList.contains('gl-desktop-icon')) {
+      btn.addEventListener('dblclick', toggle);
+      btn.addEventListener('click', () => matchMedia('(pointer: coarse)').matches && toggle());
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          toggle();
+        }
+      });
+    } else btn.addEventListener('click', toggle);
   }
 }
 

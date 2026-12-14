@@ -80,7 +80,13 @@ registerWidget('pixels', {
       screen.style.width = `${cols * dot}px`;
       screen.style.height = `${rows * dot}px`;
     };
-    const ro = new ResizeObserver(fit);
+    // Only the width matters, and sizing the screen changes the height.
+    let lastWidth = -1;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth === lastWidth) return;
+      lastWidth = el.clientWidth;
+      requestAnimationFrame(fit);
+    });
     ro.observe(el);
     ctx.signal.addEventListener('abort', () => ro.disconnect());
     if (apps.length < 2) foot.querySelectorAll('button').forEach((b) => (b.hidden = true));

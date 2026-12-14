@@ -245,7 +245,14 @@ for (const [ename, engine] of Object.entries(engines)) {
     // Dashboard: summoned over the desktop, never affects layout
     const openDash = async () => {
       const icon = page.locator('.gl-desktop-icon[data-gl-dashboard-toggle]');
-      if (await icon.isVisible()) await icon.click();
+      if (await icon.isVisible()) {
+        // Desktop icons select on a click and open on a double-click.
+        await icon.click();
+        await check(page, where, 'icon click only selects', () =>
+          page.evaluate(() => document.querySelector('.gl-dashboard').hidden || 'click opened it')
+        );
+        await icon.dblclick();
+      }
       else {
         await page.locator('.gl-menubar__button', { hasText: 'View' }).click();
         await page.locator('.gl-menu__item', { hasText: 'Dashboard' }).click();

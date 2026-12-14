@@ -214,7 +214,6 @@ body:has(> .gl-desktop) {
   border-radius: 3px;
 }
 
-.gl-desktop-icon:focus > span,
 .gl-desktop-icon.is-selected > span {
   background: var(--gl-accent);
   text-shadow: none;
@@ -222,6 +221,15 @@ body:has(> .gl-desktop) {
 
 .gl-desktop-icon:focus-visible {
   outline: none;
+}
+
+.gl-desktop-icon.is-selected > img {
+  filter: brightness(0.8) sepia(0.4) hue-rotate(180deg) saturate(1.6);
+}
+
+.gl-desktop-icon.is-dragging {
+  z-index: 5;
+  opacity: 0.85;
 }
 
 .gl-desktop-icon:focus-visible > span {

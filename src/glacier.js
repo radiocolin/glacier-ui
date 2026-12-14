@@ -15,6 +15,7 @@ import { initWindows, initLaunchers, focusWindow, openWindow, minimize } from '.
 import { initWidgets, tips, registerWidget, getWidget, widgetKinds, createWidget, destroyWidget } from './js/widgets.js';
 import { initDashboards, openDashboard, closeDashboard, addToDashboard } from './js/dashboard.js';
 import { initPanels } from './js/panel.js';
+import { initDesktopIcons } from './js/desktop.js';
 import { initSchemes, setScheme, getScheme, schemes } from './js/scheme.js';
 
 export { focusWindow, openWindow, minimize, setScheme, getScheme, schemes };
@@ -32,6 +33,7 @@ export function init(root = document) {
   initWindows(root);
   initLaunchers(root);
   initPanels(root);
+  initDesktopIcons(root);
   initWidgets(root);
   initDashboards(root);
 }

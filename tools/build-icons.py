@@ -66,6 +66,13 @@ ICONS = {
         flat('<path d="M10.1 5.8h3.8v4.3h4.3v3.8h-4.3v4.3h-3.8v-4.3H5.8v-3.8h4.3z" fill="url(#plus)" '
              'stroke="#1f5e0d" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"/>'),
     ],
+    "appearance": [
+        layer("M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10c1.38 0 2.5-1.12 2.5-2.5 0-.61-.23-1.2-.64-1.67-.08-.1-.13-.21-.13-.33 0-.28.22-.5.5-.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z", CREAM),
+        flat('<circle cx="6.5" cy="11.5" r="1.7" fill="#d9412b" stroke="#8e2216" stroke-width=".5"/>'
+             '<circle cx="9.5" cy="7.3" r="1.7" fill="#f0b323" stroke="#8a5208" stroke-width=".5"/>'
+             '<circle cx="14.5" cy="7.3" r="1.7" fill="#4caf3e" stroke="#1f5e0d" stroke-width=".5"/>'
+             '<circle cx="17.5" cy="11.5" r="1.7" fill="#3373cf" stroke="#143a75" stroke-width=".5"/>'),
+    ],
     "document": [
         flat('<defs><linearGradient id="sheet" x1="0" y1="0" x2="1" y2="1">'
              '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe5ee"/></linearGradient></defs>'
