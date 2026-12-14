@@ -288,6 +288,39 @@ for (const [ename, engine] of Object.entries(engines)) {
       })
     );
     await page.screenshot({ path: `${OUT}/${ename}-${cname}-6-dashboard.png` });
+    await check(page, where, 'widget API: register, add, pause, remove', () =>
+      page.evaluate(async () => {
+        const G = await import(new URL('src/glacier.js', location.href).href);
+        const d = document.querySelector('#dashboard');
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        let ticks = 0;
+        let cleaned = false;
+        G.registerWidget('probe', {
+          title: 'Probe',
+          render(el, ctx) {
+            ctx.every(50, () => ticks++);
+            return () => (cleaned = true);
+          },
+        });
+        const w = G.addToDashboard(d, 'probe');
+        await wait(200);
+        const errs = [];
+        if (!w.classList.contains('gl-widget')) errs.push('not built');
+        if (![...d.querySelectorAll('.gl-dashboard__item')].some((b) => b.textContent === 'Probe')) errs.push('not in widget bar');
+        if (!ticks) errs.push('timer not running while open');
+        w.remove();
+        await wait(50);
+        const t = ticks;
+        await wait(200);
+        if (ticks !== t) errs.push('timer still running after remove');
+        if (!cleaned) errs.push('cleanup not called');
+        if ([...d.querySelectorAll('.gl-dashboard__item')].some((b) => b.textContent === 'Probe')) errs.push('still in widget bar');
+        const px = d.querySelector('[data-gl-widget=pixels]');
+        if (!px?.classList.contains('gl-widget')) errs.push('pixel display not built');
+        else if ([...px.querySelectorAll('img')].some((i) => !i.naturalWidth)) errs.push('pixel app image failed');
+        return errs.length ? errs.join('; ') : true;
+      })
+    );
     {
       const month0 = await page.locator('.gl-calendar__month').textContent();
       await page.locator('[data-gl-widget=calendar] [data-step="1"]').click();

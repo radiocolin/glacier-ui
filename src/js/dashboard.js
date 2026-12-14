@@ -1,5 +1,6 @@
 import { once, emit } from './util.js';
 import { drag, narrow } from './window.js';
+import { initWidgets, createWidget, destroyWidget, setWidgetsVisible } from './widgets.js';
 
 /**
  * Dashboard: a full-screen layer of widgets you summon over the desktop and
@@ -41,6 +42,16 @@ const save = (key, value) => {
 let zTop = 1;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const controllers = new WeakMap();
+
+/**
+ * Add a widget to a dashboard: a kind name (with createWidget options) or an
+ * element. Returns the widget element. Removing it is just el.remove().
+ */
+export function addToDashboard(dash, widget, options) {
+  const el = typeof widget === 'string' ? createWidget(widget, options) : widget;
+  dash.querySelector('.gl-dashboard__stage')?.append(el) ?? dash.append(el);
+  return el;
+}
 
 export function openDashboard(dash, opener) {
   controllers.get(dash)?.open(opener);
@@ -84,12 +95,14 @@ function setup(dash) {
   dash.setAttribute('aria-modal', 'true');
   if (!dash.hasAttribute('aria-label')) dash.setAttribute('aria-label', 'Dashboard');
 
-  const widgets = [...dash.querySelectorAll(':scope > .gl-widget')];
-  const keyOf = (w) => w.dataset.glWidget + (w.dataset.glNoteId ? `:${w.dataset.glNoteId}` : '');
+  const keyOf = (w) => w.dataset.glWidget + ((w.dataset.glId ?? w.dataset.glNoteId) ? `:${w.dataset.glId ?? w.dataset.glNoteId}` : '');
 
   const stage = document.createElement('div');
   stage.className = 'gl-dashboard__stage';
-  stage.append(...widgets);
+  stage.append(...dash.querySelectorAll(':scope > [data-gl-widget]'));
+  // Built widgets on the stage, in order. Kinds not registered yet are skipped
+  // until they are.
+  const list = () => [...stage.querySelectorAll(':scope > .gl-widget')];
 
   const done = document.createElement('button');
   done.type = 'button';
@@ -114,33 +127,78 @@ function setup(dash) {
 
   dash.append(stage, tray, add, done);
 
-  // Restore which widgets were hidden.
+  // Which widgets the user has switched off, by key.
   const off = new Set(load(OFF, []));
-  for (const w of widgets) if (off.has(keyOf(w))) w.hidden = true;
+  for (const w of list()) if (off.has(keyOf(w))) w.hidden = true;
 
-  const items = widgets.map((w) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'gl-dashboard__item';
-    b.textContent = w.getAttribute('aria-label') ?? w.dataset.glWidget;
-    b.addEventListener('click', () => {
-      w.hidden = !w.hidden;
-      if (!w.hidden) place(w, true);
-      remember();
-    });
-    tray.append(b);
-    return b;
-  });
-
-  const syncTray = () => widgets.forEach((w, i) => items[i].setAttribute('aria-pressed', String(!w.hidden)));
+  // The widget bar mirrors the stage; rebuilt whenever widgets come or go.
+  const syncTray = () => {
+    tray.replaceChildren(
+      ...list().map((w) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'gl-dashboard__item';
+        b.textContent = w.getAttribute('aria-label') ?? w.dataset.glWidget;
+        b.setAttribute('aria-pressed', String(!w.hidden));
+        b.addEventListener('click', () => {
+          w.hidden = !w.hidden;
+          setWidgetsVisible(w, !dash.hidden && !w.hidden);
+          if (!w.hidden) place(w, true);
+          remember();
+          tray.querySelectorAll('.gl-dashboard__item')[list().indexOf(w)]?.focus();
+        });
+        return b;
+      })
+    );
+  };
   const remember = () => {
-    save(OFF, widgets.filter((w) => w.hidden).map(keyOf));
+    for (const w of list()) w.hidden ? off.add(keyOf(w)) : off.delete(keyOf(w));
+    save(OFF, [...off]);
     syncTray();
   };
-  syncTray();
 
   // Removing a widget with its own close button.
   stage.addEventListener('gl-widget-close', () => queueMicrotask(remember));
+
+  // A widget built after setup (added by script, or its kind registered late).
+  dash.addEventListener('gl-widget-ready', (e) => {
+    const w = e.target;
+    if (w.parentElement !== stage) stage.append(w);
+    if (off.has(keyOf(w))) w.hidden = true;
+    setWidgetsVisible(w, !dash.hidden && !w.hidden);
+    syncTray();
+    if (!dash.hidden && !w.hidden) dash.classList.contains('is-stacked') ? null : place(w, true);
+  });
+
+  // Widgets added or removed in the DOM: adopt new ones, clean up old ones.
+  new MutationObserver((records) => {
+    let changed = false;
+    for (const r of records) {
+      for (const n of r.addedNodes) {
+        if (!(n instanceof Element) || !n.matches('[data-gl-widget]')) continue;
+        if (n.parentElement !== stage) stage.append(n);
+        initWidgets(n);
+        if (n.classList.contains('gl-widget')) {
+          if (off.has(keyOf(n))) n.hidden = true;
+          setWidgetsVisible(n, !dash.hidden && !n.hidden);
+          if (!dash.hidden && !n.hidden) place(n, true);
+        }
+        changed = true;
+      }
+      for (const n of r.removedNodes) {
+        if (!(n instanceof Element) || !n.matches('.gl-widget') || n.isConnected) continue;
+        destroyWidget(n);
+        changed = true;
+      }
+    }
+    if (changed) syncTray();
+  }).observe(stage, { childList: true });
+  new MutationObserver((records) => {
+    for (const r of records)
+      for (const n of r.addedNodes) if (n instanceof Element && n.matches('[data-gl-widget]')) stage.append(n);
+  }).observe(dash, { childList: true });
+
+  syncTray();
 
   /* ---- Placement ------------------------------------------------------- */
 
@@ -160,13 +218,31 @@ function setup(dash) {
     w.style.top = `${y}px`;
   };
 
-  // Place one widget: its saved spot, or the middle of the screen.
-  const place = (w, centre = false) => {
+  // The first free spot for a widget, scanning from the middle outwards;
+  // the middle itself if the screen is full.
+  const freeSpot = (w) => {
+    const { W, H } = bounds();
+    const ww = w.offsetWidth;
+    const hh = w.offsetHeight;
+    const others = list()
+      .filter((o) => o !== w && !o.hidden)
+      .map((o) => [o.offsetLeft - GAP / 2, o.offsetTop - GAP / 2, o.offsetLeft + o.offsetWidth + GAP / 2, o.offsetTop + o.offsetHeight + GAP / 2]);
+    const fits = (x, y) => others.every(([l, t, r, b]) => x + ww <= l || x >= r || y + hh <= t || y >= b);
+    const cx = (W - ww) / 2;
+    const cy = (H - hh) / 2;
+    const spots = [];
+    for (let y = MARGIN; y + hh <= H; y += 16) for (let x = MARGIN; x + ww <= W - MARGIN; x += 16) spots.push([x, y]);
+    spots.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
+    return spots.find(([x, y]) => fits(x, y)) ?? [cx, cy];
+  };
+
+  // Place one widget: its saved spot, or else (fresh) the nearest free space.
+  const place = (w, fresh = false) => {
     if (dash.classList.contains('is-stacked')) return;
     const saved = load(POS, {})[keyOf(w)];
     const { W, H } = bounds();
     if (saved) put(w, saved[0] * W, saved[1] * H);
-    else if (centre) put(w, (W - w.offsetWidth) / 2, (H - w.offsetHeight) / 2);
+    else if (fresh) put(w, ...freeSpot(w));
   };
 
   // Lay everything out: saved widgets where they were, the rest packed into
@@ -180,7 +256,7 @@ function setup(dash) {
     const { W, H } = bounds();
     const saved = load(POS, {});
     const fresh = [];
-    for (const w of widgets) {
+    for (const w of list()) {
       if (w.hidden) continue;
       if (saved[keyOf(w)]) put(w, saved[keyOf(w)][0] * W, saved[keyOf(w)][1] * H);
       else fresh.push(w);
@@ -258,6 +334,8 @@ function setup(dash) {
     dash.hidden = false;
     inerted = [...document.body.children].filter((el) => el !== dash && !el.inert);
     inerted.forEach((el) => (el.inert = true));
+    // Wake widgets first so they have their content when measured.
+    setWidgetsVisible(stage, true);
     layout();
     dash.focus();
     setToggles(true);
@@ -266,6 +344,7 @@ function setup(dash) {
 
   const finishClose = () => {
     dash.hidden = true;
+    setWidgetsVisible(stage, false);
     dash.classList.remove('is-closing');
     inerted.forEach((el) => (el.inert = false));
     inerted = [];

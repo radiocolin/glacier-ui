@@ -7,6 +7,13 @@
   note, tip of the day and a KSysGuard-style monitor (real frame rate, page
   uptime). Widgets drag but never leave the screen; a widget bar shows or hides
   them; layout, choices and notes persist. Phones get a scrolling column.
+- Widgets are built from a registry: `registerWidget()` adds a kind or replaces
+  a built-in; `ctx` gives timers and animation loops that pause while unseen,
+  per-widget storage and cleanup. `addToDashboard()` and `el.remove()` change
+  a Dashboard at runtime. New `card` kind for plain HTML; tips can come from
+  the markup.
+- Optional `src/extras/pixel-display.js`: an LED-matrix widget that rotates
+  through 64x32 renders, for showcasing Tidbyt apps.
 - The desktop is fixed to the viewport and never scrolls; windows can't be
   dragged or resized off it.
 - Bigger, bolder minimize/maximize/close glyphs in title bars.

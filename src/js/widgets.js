@@ -1,73 +1,239 @@
-import { once, emit } from './util.js';
+import { emit } from './util.js';
 
 /**
- * Desktop widgets. They normally live on a Dashboard (see dashboard.js):
+ * Desktop widgets, built from a registry so a site can add its own kinds,
+ * replace a built-in, or wrap one. Widgets normally live on a Dashboard
+ * (dashboard.js), but work anywhere.
  *
- *   <div class="gl-dashboard" id="dashboard" hidden>
- *     <section data-gl-widget="clock"></section>
- *     <section data-gl-widget="calendar"></section>
- *     <section data-gl-widget="note" data-gl-note-id="home">Default text</section>
- *     <section data-gl-widget="tip"></section>
- *     <section data-gl-widget="monitor"></section>
- *   </div>
+ *   <section data-gl-widget="clock"></section>
+ *   <section data-gl-widget="note" data-gl-note-id="home">Default text</section>
+ *   <section data-gl-widget="tip"><ul><li>Your own tips…</li></ul></section>
+ *   <section data-gl-widget="card" data-gl-title="Hello">Any HTML</section>
  *
- * Every widget gets a remove button (emits a cancelable `gl-widget-close`).
- * Optional data-gl-title overrides the widget's heading.
+ * Writing a kind:
+ *
+ *   import { registerWidget } from 'glacier-ui/src/glacier.js';
+ *   registerWidget('weather', {
+ *     title: 'Weather',              // heading and accessible name (data-gl-title overrides)
+ *     heading: true,                 // false: no heading (e.g. the clock)
+ *     width: 208,                    // card width in px; false for no card at all
+ *     render(el, ctx) {              // fill el; return an optional cleanup function
+ *       const out = document.createElement('p');
+ *       el.append(out);
+ *       ctx.every(60_000, async () => { out.textContent = await fetchTemp(); });
+ *     },
+ *   });
+ *
+ * ctx gives each widget:
+ *   ctx.title            the resolved title
+ *   ctx.data             el.dataset (data-* attributes from the markup)
+ *   ctx.every(ms, fn, { align })
+ *                        run fn now and every ms, only while the widget can be
+ *                        seen (paused while the Dashboard is closed or the
+ *                        widget hidden); align: true ticks on the clock's beat
+ *   ctx.frames(fn)       requestAnimationFrame loop, also paused when unseen
+ *   ctx.onShow(fn), ctx.onHide(fn)
+ *   ctx.store.get(key, fallback), ctx.store.set(key, value)
+ *                        JSON in localStorage, namespaced per widget instance
+ *                        (data-gl-id names the instance; defaults to the kind)
+ *   ctx.signal           AbortSignal that fires when the widget is destroyed
+ *
+ * A kind registered after init() upgrades matching elements already on the
+ * page, so an extension module can load at any time. Every widget gets a
+ * remove button (emits a cancelable `gl-widget-close`) and emits
+ * `gl-widget-ready` once built.
  */
 
-const kinds = { clock, calendar, note, tip, monitor };
+const registry = new Map();
+const instances = new WeakMap();
 let uid = 0;
 
+export function registerWidget(kind, definition) {
+  if (typeof definition?.render !== 'function') throw new TypeError(`Widget "${kind}" needs a render(el, ctx) function`);
+  registry.set(kind, { title: kind, heading: true, ...definition });
+  if (document.readyState !== 'loading')
+    for (const el of document.querySelectorAll(`[data-gl-widget="${CSS.escape(kind)}"]`)) {
+      if (instances.has(el)) destroyWidget(el, true);
+      buildWidget(el);
+    }
+}
+
+export const getWidget = (kind) => registry.get(kind);
+export const widgetKinds = () => [...registry.keys()];
+
 export function initWidgets(root = document) {
-  for (const el of root.querySelectorAll('[data-gl-widget]')) {
-    if (!once(el, 'widget')) continue;
-    const kind = kinds[el.dataset.glWidget];
-    if (!kind) continue;
-    el.classList.add('gl-widget', `gl-widget--${el.dataset.glWidget}`);
-    const label = kind(el);
-    chrome(el, el.dataset.glTitle ?? label);
+  const els = root.matches?.('[data-gl-widget]') ? [root] : root.querySelectorAll('[data-gl-widget]');
+  for (const el of els) if (!instances.has(el)) buildWidget(el);
+}
+
+/** Create a widget element of a kind, built and ready to place. */
+export function createWidget(kind, { title, id, data = {}, html } = {}) {
+  const el = document.createElement('section');
+  el.dataset.glWidget = kind;
+  if (title) el.dataset.glTitle = title;
+  if (id) el.dataset.glId = id;
+  for (const [k, v] of Object.entries(data)) el.dataset[k] = v;
+  if (html) el.innerHTML = html;
+  buildWidget(el);
+  return el;
+}
+
+/** Stop a widget's timers and run its cleanup. keepMarkup restores its source. */
+export function destroyWidget(el, keepMarkup = false) {
+  const inst = instances.get(el);
+  if (!inst) return;
+  setActive(inst, false);
+  inst.ctrl.abort();
+  try {
+    inst.cleanup?.();
+  } catch (err) {
+    console.error(err);
+  }
+  instances.delete(el);
+  if (keepMarkup) {
+    el.innerHTML = inst.source;
+    el.classList.remove('gl-widget', `gl-widget--${inst.kind}`, 'gl-widget--bare');
   }
 }
 
-/* ---- Shared chrome: label, close button, dragging ---------------------- */
+/** Tell widgets under root whether they can be seen (the Dashboard does this). */
+export function setWidgetsVisible(root, visible) {
+  const els = root.matches?.('.gl-widget') ? [root] : root.querySelectorAll('.gl-widget');
+  for (const el of els) {
+    const inst = instances.get(el);
+    if (inst) setActive(inst, visible && !el.hidden);
+  }
+}
 
-function chrome(el, label) {
-  el.setAttribute('aria-label', label);
+/* ---- Building ---------------------------------------------------------- */
+
+function buildWidget(el) {
+  const kind = el.dataset.glWidget;
+  const def = registry.get(kind);
+  if (!def) return; // built later, if the kind is registered
+
+  const source = el.innerHTML;
+  const ctrl = new AbortController();
+  const inst = { kind, el, source, ctrl, active: false, timers: [], loops: [], show: [], hide: [] };
+  instances.set(el, inst);
+
+  const title = el.dataset.glTitle ?? def.title;
+  el.classList.add('gl-widget', `gl-widget--${kind}`);
+  if (def.width === false) el.classList.add('gl-widget--bare');
+  else if (def.width) el.style.setProperty('--gl-widget-width', `${def.width}px`);
+  el.setAttribute('aria-label', title);
   if (!el.hasAttribute('role')) el.setAttribute('role', 'region');
+
+  const storeKey = `gl-widget:${kind}:${el.dataset.glId ?? el.dataset.glNoteId ?? 'default'}`;
+  const ctx = {
+    title,
+    data: el.dataset,
+    signal: ctrl.signal,
+    every(ms, fn, { align = false } = {}) {
+      const t = { ms, fn, align, handle: 0 };
+      inst.timers.push(t);
+      if (inst.active) startTimer(t);
+    },
+    frames(fn) {
+      const l = { fn, id: 0 };
+      inst.loops.push(l);
+      if (inst.active) startLoop(l);
+    },
+    onShow: (fn) => inst.show.push(fn),
+    onHide: (fn) => inst.hide.push(fn),
+    store: {
+      get(key, fallback) {
+        try {
+          return JSON.parse(localStorage.getItem(`${storeKey}:${key}`)) ?? fallback;
+        } catch {
+          return fallback;
+        }
+      },
+      set(key, value) {
+        try {
+          localStorage.setItem(`${storeKey}:${key}`, JSON.stringify(value));
+        } catch {}
+      },
+    },
+  };
+
+  if (def.heading) {
+    el.textContent = '';
+    if (def.keepContent) el.innerHTML = source;
+    const h = document.createElement('h2');
+    h.className = 'gl-widget__title';
+    h.textContent = title;
+    el.prepend(h);
+  } else if (!def.keepContent) el.textContent = '';
+
+  try {
+    inst.cleanup = def.render(el, ctx, { source }) ?? null;
+  } catch (err) {
+    console.error(`Widget "${kind}" failed to render`, err);
+  }
 
   const close = document.createElement('button');
   close.className = 'gl-widget__close';
   close.type = 'button';
-  close.setAttribute('aria-label', `Remove ${label}`);
+  close.setAttribute('aria-label', `Remove ${title}`);
   close.title = 'Remove';
   close.addEventListener('click', () => {
-    if (emit(el, 'gl-widget-close', { kind: el.dataset.glWidget }, true)) el.hidden = true;
+    if (emit(el, 'gl-widget-close', { kind }, true)) {
+      el.hidden = true;
+      setActive(inst, false);
+    }
   });
   el.prepend(close);
 
+  // Start once it's in the page: createWidget() builds detached elements, and
+  // whoever inserts them (a Dashboard, or your code) does so straight after.
+  const settle = () => setActive(inst, el.isConnected && !el.hidden && !el.closest('.gl-dashboard[hidden]'));
+  if (el.isConnected) settle();
+  else queueMicrotask(settle);
+  emit(el, 'gl-widget-ready', { kind });
 }
 
-function heading(el, text) {
-  const h = document.createElement('h2');
-  h.className = 'gl-widget__title';
-  h.textContent = el.dataset.glTitle ?? text;
-  el.append(h);
-  return h.textContent;
+function setActive(inst, on) {
+  if (inst.active === on) return;
+  inst.active = on;
+  if (on) {
+    inst.show.forEach((fn) => fn());
+    inst.timers.forEach(startTimer);
+    inst.loops.forEach(startLoop);
+  } else {
+    inst.timers.forEach((t) => clearTimeout(t.handle));
+    inst.loops.forEach((l) => cancelAnimationFrame(l.id));
+    inst.hide.forEach((fn) => fn());
+  }
 }
 
-/** Run fn now and then at the start of every following second. */
-function everySecond(fn) {
-  fn();
+function startTimer(t) {
+  clearTimeout(t.handle);
+  const next = () => (t.align ? t.ms - (Date.now() % t.ms) : t.ms);
   const tick = () => {
-    fn();
-    setTimeout(tick, 1000 - (Date.now() % 1000));
+    t.fn();
+    t.handle = setTimeout(tick, next());
   };
-  setTimeout(tick, 1000 - (Date.now() % 1000));
+  t.fn();
+  t.handle = setTimeout(tick, next());
+}
+
+function startLoop(l) {
+  cancelAnimationFrame(l.id);
+  const step = (now) => {
+    l.fn(now);
+    l.id = requestAnimationFrame(step);
+  };
+  l.id = requestAnimationFrame(step);
 }
 
 /* ---- Clock ------------------------------------------------------------- */
 
-function clock(el) {
+registerWidget('clock', {
+  title: 'Clock',
+  heading: false,
+  width: false,
+  render(el, ctx) {
   const id = `glc${++uid}`;
   const ticks = Array.from({ length: 60 }, (_, i) => {
     const major = i % 5 === 0;
@@ -115,7 +281,7 @@ function clock(el) {
   const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
   const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 
-  everySecond(() => {
+  ctx.every(1000, () => {
     const now = new Date();
     const sec = now.getSeconds();
     const min = now.getMinutes() + sec / 60;
@@ -124,18 +290,19 @@ function clock(el) {
     m.setAttribute('transform', `rotate(${min * 6} 50 50)`);
     s.setAttribute('transform', `rotate(${sec * 6} 50 50)`);
     digital.innerHTML = `<b>${timeFmt.format(now)}</b><span>${dayFmt.format(now)}</span>`;
-  });
-  return 'Clock';
-}
+  }, { align: true });
+  },
+});
 
 /* ---- Calendar ---------------------------------------------------------- */
 
-function calendar(el) {
-  const label = heading(el, 'Calendar');
+registerWidget('calendar', {
+  title: 'Calendar',
+  render(el, ctx) {
   const box = document.createElement('div');
   el.append(box);
 
-  const today = new Date();
+  let today = new Date();
   let view = new Date(today.getFullYear(), today.getMonth(), 1);
   const monthFmt = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
   const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
@@ -191,34 +358,35 @@ function calendar(el) {
     else box.querySelector('.gl-calendar__month').focus();
   });
 
+  // Roll over to the new day if the page stays open past midnight.
+  ctx.every(60_000, () => {
+    const now = new Date();
+    if (now.toDateString() === today.toDateString()) return;
+    const onToday = view.getMonth() === today.getMonth() && view.getFullYear() === today.getFullYear();
+    today = now;
+    if (onToday) view = new Date(now.getFullYear(), now.getMonth(), 1);
+    render();
+  });
   render();
-  return label;
-}
+  },
+});
 
 /* ---- Sticky note ------------------------------------------------------- */
 
-function note(el) {
-  const initial = el.textContent.trim();
-  el.textContent = '';
-  const label = heading(el, 'Note');
-  const key = `gl-note:${el.dataset.glNoteId ?? 'default'}`;
-  const area = document.createElement('textarea');
-  area.className = 'gl-note__text';
-  area.setAttribute('aria-label', label);
-  area.spellcheck = false;
-  let saved = null;
-  try {
-    saved = localStorage.getItem(key);
-  } catch {}
-  area.value = saved ?? initial;
-  area.addEventListener('input', () => {
-    try {
-      localStorage.setItem(key, area.value);
-    } catch {}
-  });
-  el.append(area);
-  return label;
-}
+registerWidget('note', {
+  title: 'Note',
+  render(el, ctx, { source }) {
+    const holder = document.createElement('div');
+    holder.innerHTML = source;
+    const area = document.createElement('textarea');
+    area.className = 'gl-note__text';
+    area.setAttribute('aria-label', ctx.title);
+    area.spellcheck = false;
+    area.value = ctx.store.get('text', null) ?? holder.textContent.trim();
+    area.addEventListener('input', () => ctx.store.set('text', area.value));
+    el.append(area);
+  },
+});
 
 /* ---- Tip of the day ---------------------------------------------------- */
 
@@ -237,8 +405,14 @@ export const tips = [
   'Uptime is a lifestyle.',
 ];
 
-function tip(el) {
-  const label = heading(el, 'Did you know…');
+registerWidget('tip', {
+  title: 'Did you know…',
+  render(el, ctx, { source }) {
+  // Tips from the markup's list items if it has any; the built-in set otherwise.
+  const holder = document.createElement('div');
+  holder.innerHTML = source;
+  const list = [...holder.querySelectorAll('li')].map((li) => li.textContent.trim()).filter(Boolean);
+  const items = list.length ? list : tips;
   const box = document.createElement('div');
   const base = new URL('../icons/tip.svg', import.meta.url);
   box.innerHTML = `
@@ -253,23 +427,24 @@ function tip(el) {
   el.append(box);
   const text = box.querySelector('.gl-tip__text');
   const count = box.querySelector('.gl-tip__count');
-  let i = new Date().getDate() % tips.length; // a different tip each day
+  let i = new Date().getDate() % items.length; // a different tip each day
   const show = () => {
-    text.textContent = tips[i];
-    count.textContent = `Tip ${i + 1} of ${tips.length}`;
+    text.textContent = items[i];
+    count.textContent = `Tip ${i + 1} of ${items.length}`;
   };
   box.querySelector('button').addEventListener('click', () => {
-    i = (i + 1) % tips.length;
+    i = (i + 1) % items.length;
     show();
   });
   show();
-  return label;
-}
+  },
+});
 
 /* ---- System monitor ---------------------------------------------------- */
 
-function monitor(el) {
-  const label = heading(el, 'System monitor');
+registerWidget('monitor', {
+  title: 'System monitor',
+  render(el, ctx) {
   const W = 180;
   const H = 62;
   const N = 60; // one sample a second
@@ -293,11 +468,7 @@ function monitor(el) {
   const samples = [];
   const born = performance.now();
   let frames = 0;
-  const count = () => {
-    frames++;
-    requestAnimationFrame(count);
-  };
-  requestAnimationFrame(count);
+  ctx.frames(() => frames++);
 
   const draw = () => {
     const max = Math.max(60, ...samples);
@@ -316,9 +487,13 @@ function monitor(el) {
     return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
   };
 
-  setInterval(() => {
-    // Background tabs don't paint; record nothing rather than a false zero.
-    if (!document.hidden) {
+  let first = true;
+  ctx.onShow(() => (first = true));
+  ctx.every(1000, () => {
+    // The first tick after showing covers no full second; background tabs
+    // don't paint. Record nothing rather than a false low.
+    if (first) first = false;
+    else if (!document.hidden) {
       samples.push(frames);
       if (samples.length > N) samples.shift();
       fpsOut.textContent = `${frames} fps`;
@@ -326,6 +501,14 @@ function monitor(el) {
     }
     frames = 0;
     upOut.textContent = fmtUp(performance.now() - born);
-  }, 1000);
-  return label;
-}
+  });
+  },
+});
+
+/* ---- Card: any HTML, with the widget chrome ----------------------------- */
+
+registerWidget('card', {
+  title: 'Widget',
+  keepContent: true,
+  render() {},
+});

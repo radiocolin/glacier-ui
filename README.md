@@ -102,6 +102,77 @@ Color schemes: `setScheme('graphite')` from `glacier.js`, or any
 `<select>` / radio group marked `data-gl-scheme-select`. The choice is saved
 in `localStorage`.
 
+## Making your own widgets
+
+The Dashboard is just markup, so swapping what's on it means editing that
+markup. Built-in kinds and your own are made the same way, through a registry.
+
+**Without JavaScript:**
+
+```html
+<div class="gl-dashboard" id="dashboard" hidden aria-label="Dashboard">
+  <section data-gl-widget="card" data-gl-title="Now playing">Any <b>HTML</b></section>
+  <section data-gl-widget="tip"><ul><li>Your own tips</li><li>…one per item</li></ul></section>
+  <section data-gl-widget="note" data-gl-id="todo">Starting text</section>
+</div>
+<button data-gl-dashboard-toggle="#dashboard">Dashboard</button>
+```
+
+**A new kind** (or replace a built-in by registering its name again):
+
+```js
+import { init, registerWidget } from './glacier-ui/src/glacier.js';
+
+registerWidget('weather', {
+  title: 'Weather',   // heading + accessible name; data-gl-title overrides
+  width: 208,         // card width; false = no card (draw your own shape)
+  render(el, ctx) {
+    const p = el.appendChild(document.createElement('p'));
+    // Runs now and every 10 minutes, but only while the widget can be seen.
+    ctx.every(600_000, async () => { p.textContent = await getForecast(ctx.data.glCity); });
+    return () => { /* cleanup when the widget is removed */ };
+  },
+});
+init();
+```
+
+`ctx` also has `frames(fn)` (an animation loop that pauses when unseen),
+`onShow`/`onHide`, `store.get/set` (saved per widget, named by `data-gl-id`),
+`data` (the element's `data-*`) and `signal` (aborts on removal). To wrap a
+built-in, start from `getWidget('tip')`. Kinds can register before or after
+`init()`.
+
+**From script:** `addToDashboard(dash, 'weather', { title, id, data, html })`
+adds a widget in free space; `el.remove()` takes one away. The widget bar keeps
+up with both.
+
+### Showcasing Tidbyt apps
+
+`src/extras/pixel-display.js` is an optional kind, written only against the
+public API (a good template for your own). It shows 64×32 renders on an LED
+panel and rotates through them:
+
+```bash
+pixlet render my_app.star -o apps/my_app.webp
+```
+
+```html
+<script type="module">
+  import { init } from './glacier-ui/src/glacier.js';
+  import './glacier-ui/src/extras/pixel-display.js';
+  init();
+</script>
+
+<section data-gl-widget="pixels" data-gl-title="My Tidbyt apps" data-gl-interval="8">
+  <img src="apps/my_app.webp" alt="My app" data-gl-caption="What it does">
+  <img src="apps/other.webp" alt="Other app">
+</section>
+```
+
+Each `<img>` is one app (animated WebP or GIF play as they are). It holds still
+while hovered or focused, and ‹ › step through by hand. The demo's sample apps
+come from `tools/build-pixel-samples.py`.
+
 ## Small screens and accessibility
 
 - **Phones (≤640px):** a draggable window fills the screen, its title bar
@@ -142,9 +213,10 @@ src/glacier.js      JS entry point: init(), setScheme(), focusWindow()
 src/css/tokens.css  colors, gradients, fonts and color schemes
 src/css/*.css       one file per widget family
 src/css/adaptive.css  narrow screens, reduced motion, forced colors
-src/js/*.js         one module per behaviour
+src/js/*.js         one module per behaviour (widgets.js holds the registry)
+src/extras/         optional add-ons, imported separately (pixel-display)
 src/icons/*.svg     glossy 24px icons (generated — edit tools/build-icons.py)
-tools/              build-icons.py: renders the icon set
+tools/              build-icons.py: renders the icon set; build-pixel-samples.py: demo LED apps
 ```
 
 ## Icons

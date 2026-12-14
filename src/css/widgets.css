@@ -329,19 +329,23 @@
 
 /* ---- Clock: a bare glossy face, no card --------------------------------- */
 
-.gl-widget--clock {
-  --gl-widget-width: 168px;
+/* A widget kind registered with width: false draws its own shape: no card. */
+.gl-widget--bare {
   padding: 4px;
   border: 0;
   background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
-  text-align: center;
 }
 
-.gl-widget--clock::before {
+.gl-widget--bare::before {
   display: none;
+}
+
+.gl-widget--clock {
+  --gl-widget-width: 168px;
+  text-align: center;
 }
 
 .gl-clock {

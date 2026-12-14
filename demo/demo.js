@@ -1,4 +1,6 @@
 import { init } from '../src/glacier.js';
+// An optional widget kind, registered through the public API.
+import '../src/extras/pixel-display.js';
 
 init();
 

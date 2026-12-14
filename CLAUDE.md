@@ -29,6 +29,9 @@ keyboard window move/resize or a full window manager unless asked.
   widgets get one Tab stop with arrow-key navigation. Size controls with the
   touch tokens (`--gl-control-height`, `--gl-check-size`, `--gl-row-height`, …),
   never fixed px, so `pointer: coarse` can enlarge them.
+- Widgets go through the registry in `src/js/widgets.js` (`registerWidget`);
+  built-ins use the same public API as site code. Optional kinds live in
+  `src/extras/` and load their own CSS, so a site opts in with one import.
 - Narrow-screen and preference overrides live in `src/css/adaptive.css`.
   Check the gallery at 375px wide as well as desktop, and run `npm run check`
   (Chromium, WebKit, Firefox) before calling a UI change done.
