@@ -1,0 +1,195 @@
+/* Mail (src/extras/mail/mail.js): folders beside a compose form or a sent message. */
+
+.gl-mail {
+  display: grid;
+  grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+  padding-bottom: 10px;
+}
+
+.gl-mail__folders {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  border: 1px solid var(--gl-border);
+  background: var(--gl-base);
+  box-shadow: var(--gl-shadow-sunken);
+}
+
+.gl-mail__folder,
+.gl-mail__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.gl-mail__folder {
+  font-weight: bold;
+}
+
+.gl-mail__folder:hover,
+.gl-mail__item:hover {
+  background: color-mix(in srgb, var(--gl-accent) 12%, transparent);
+}
+
+.gl-mail__folder[aria-current],
+.gl-mail__item[aria-current] {
+  background: var(--gl-grad-accent);
+  color: var(--gl-accent-text);
+}
+
+.gl-mail__folder-head {
+  padding: 10px 10px 4px;
+  border-top: 1px solid var(--gl-border);
+  color: var(--gl-text-muted);
+  font-size: var(--gl-font-size-small);
+  font-weight: bold;
+}
+
+.gl-mail__sent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-mail__item b {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: normal;
+}
+
+.gl-mail__item time {
+  color: var(--gl-text-muted);
+  font-size: var(--gl-font-size-small);
+}
+
+.gl-mail__item[aria-current] time {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.gl-mail__pane {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+}
+
+.gl-mail__compose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.gl-mail__compose[hidden],
+.gl-mail__reader[hidden],
+.gl-mail__progress[hidden] {
+  display: none;
+}
+
+.gl-mail__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--gl-control-height);
+}
+
+.gl-mail__send {
+  min-width: 84px;
+}
+
+.gl-mail__progress {
+  width: 140px;
+}
+
+.gl-mail__status {
+  margin: 0;
+  color: var(--gl-text-muted);
+}
+
+.gl-mail__status.is-error {
+  color: var(--gl-error);
+}
+
+.gl-mail__head {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.gl-mail__head input[readonly] {
+  background: var(--gl-window-bg);
+}
+
+.gl-mail__body {
+  flex: 1;
+  min-height: 160px;
+  resize: none;
+}
+
+/* The field people leave empty: off screen, out of the tab order. */
+.gl-mail__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.gl-mail__reader {
+  overflow: auto;
+  padding: 14px 18px;
+  border: 1px solid var(--gl-border);
+  background: var(--gl-base);
+  box-shadow: var(--gl-shadow-sunken);
+  user-select: text;
+}
+
+.gl-mail__subject {
+  margin: 0 0 8px;
+  font-size: 1.25em;
+}
+
+.gl-mail__meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--gl-border);
+}
+
+.gl-mail__meta dt {
+  color: var(--gl-text-muted);
+}
+
+.gl-mail__meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.gl-mail__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .gl-mail {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .gl-mail__folders {
+    max-height: 140px;
+  }
+}

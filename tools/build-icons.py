@@ -85,6 +85,13 @@ ICONS = {
              '<path d="M9 16.8h6M9 19h4" stroke="#4a78c2" stroke-width="1" stroke-linecap="round"/>'
              '<circle cx="18" cy="11" r=".9" fill="#46ad22"/>'),
     ],
+    "mail": [
+        flat('<defs><linearGradient id="env" x1="0" y1="0" x2="0" y2="1">'
+             '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde3ec"/></linearGradient></defs>'
+             '<rect x="2.5" y="5" width="19" height="14" rx="1.6" fill="url(#env)" stroke="#6f7e92" stroke-width=".8"/>'
+             '<path d="M3 6.2l9 6.6 9-6.6" fill="none" stroke="#4a78c2" stroke-width="1.4" stroke-linejoin="round"/>'
+             '<path d="M3 18.4l6.6-5.6M21 18.4l-6.6-5.6" fill="none" stroke="#9fb0c4" stroke-width=".8"/>'),
+    ],
     "document": [
         flat('<defs><linearGradient id="sheet" x1="0" y1="0" x2="1" y2="1">'
              '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe5ee"/></linearGradient></defs>'

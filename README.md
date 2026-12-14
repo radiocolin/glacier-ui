@@ -224,6 +224,31 @@ PebbleKit JS (its weather and so on fetch for real).
 - The firmware is Apache-2.0 (Core Devices); see
   `src/extras/pebble/firmware/README.md` to update it.
 
+### Mail
+
+`src/extras/mail/` is a small mail client for writing to one person: New
+Message and a Sent folder. It only sends; replies come by ordinary email.
+
+```html
+<script type="module">
+  import { init } from './glacier-ui/src/glacier.js';
+  import './glacier-ui/src/extras/mail/mail.js';
+  init();
+</script>
+
+<div class="gl-window__body" data-gl-app="mail"
+     data-gl-endpoint="https://example.com/contact" data-gl-to="Colin"></div>
+```
+
+- Send POSTs JSON `{ name, email, subject, message, website }` to
+  `data-gl-endpoint`; `website` is a hidden field people leave empty. The
+  endpoint answers `{ ok: true }` or `{ error }`: `rate`, `challenge`,
+  `invalid`, `origin` or `server`.
+- `gl-mail-send` (cancelable) fires first with `{ message, wait(promise) }`,
+  to add a CAPTCHA token or anything else; `gl-mail-sent` fires after.
+- Sent messages and an unsent draft are kept in the browser.
+- Labels: `data-gl-send-label`, `data-gl-sent-label` and so on.
+
 ## Small screens and accessibility
 
 - **Phones (≤640px):** a draggable window fills the screen, its title bar
@@ -265,7 +290,7 @@ src/css/tokens.css  colors, gradients, fonts and color schemes
 src/css/*.css       one file per widget family
 src/css/adaptive.css  narrow screens, reduced motion, forced colors
 src/js/*.js         one module per behaviour (widgets.js holds the registry)
-src/extras/         optional add-ons, imported separately (pixel-display, pebble)
+src/extras/         optional add-ons, imported separately (pixel-display, pebble, notes, mail)
 src/icons/*.svg     glossy 24px icons (generated — edit tools/build-icons.py)
 tools/              build-icons.py: renders the icon set; build-pixel-samples.py: demo LED apps
 ```
