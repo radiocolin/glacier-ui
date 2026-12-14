@@ -103,6 +103,15 @@
   }
 }
 
+/* ---- Touch ------------------------------------------------------------- */
+
+@media (pointer: coarse) {
+  /* The whole label is the tap target for check boxes and radios. */
+  .gl-check {
+    min-height: 40px;
+  }
+}
+
 /* ---- Reduced motion ----------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -156,5 +165,19 @@
   .gl-group,
   .gl-tabs__panel {
     border: 1px solid CanvasText;
+  }
+
+  .gl-progress {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .gl-progress::-webkit-progress-value {
+    background: Highlight;
+  }
+
+  .gl-progress::-moz-progress-bar {
+    background: Highlight;
   }
 }

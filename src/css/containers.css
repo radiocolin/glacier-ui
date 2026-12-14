@@ -19,6 +19,8 @@
 .gl-tab {
   position: relative;
   display: inline-grid;
+  align-content: center;
+  min-height: calc(var(--gl-control-height) - 2px);
   padding: 5px 16px 4px;
   border: 1px solid var(--gl-border);
   border-radius: 4px 4px 0 0;

@@ -83,6 +83,19 @@ in `localStorage`.
 - **Preferences:** `prefers-reduced-motion` disables transitions, and Windows
   high-contrast (`forced-colors`) falls back to system-drawn controls.
 
+## Cross-browser check
+
+`tools/browser-check.mjs` drives the gallery in Chromium, WebKit (Safari) and
+Firefox at desktop and phone sizes. It exercises every widget, checks for
+overflow and small touch targets, runs an axe accessibility audit, and saves
+screenshots to `.check/`.
+
+```bash
+npm install && npx playwright install chromium webkit firefox
+npm run dev &
+npm run check
+```
+
 ## Layout
 
 ```

@@ -10,7 +10,8 @@ desktop, phone, touch, keyboard and screen reader. KDE fidelity is about the
 keyboard window move/resize or a full window manager unless asked.
 
 ## Rules
-- No dependencies and no build step. Plain CSS plus vanilla ES modules.
+- No runtime dependencies and no build step. Plain CSS plus vanilla ES modules.
+  (Playwright and axe-core are dev-only, for `npm run check`.)
 - Every class is prefixed `gl-`, uses BEM-ish naming (`gl-block__elem--mod`), and
   sits under the `.gl` root. State uses `is-*` classes or ARIA attributes
   (`aria-selected`, `aria-pressed`, `aria-expanded`, `hidden`).
@@ -29,6 +30,7 @@ keyboard window move/resize or a full window manager unless asked.
   touch tokens (`--gl-control-height`, `--gl-check-size`, `--gl-row-height`, …),
   never fixed px, so `pointer: coarse` can enlarge them.
 - Narrow-screen and preference overrides live in `src/css/adaptive.css`.
-  Check the gallery at 375px wide as well as desktop.
+  Check the gallery at 375px wide as well as desktop, and run `npm run check`
+  (Chromium, WebKit, Firefox) before calling a UI change done.
 - `index.html` (the Widget Gallery) is the visual reference. Check changes there
   with `npm run dev`.

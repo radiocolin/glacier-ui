@@ -26,10 +26,6 @@ body {
   padding-left: 18px;
 }
 
-.buttons-grid > .gl-check {
-  min-height: 24px;
-}
-
 .buttons-grid > .gl-button:nth-last-child(-n + 3) {
   margin-top: 6px;
 }

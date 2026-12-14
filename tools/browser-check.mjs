@@ -1,0 +1,266 @@
+import { chromium, webkit, firefox, devices } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Cross-browser check for the Widget Gallery: functional tests, layout checks,
+// axe accessibility audit and screenshots in Chromium, WebKit and Firefox.
+//
+//   npm install            # dev tools only; the toolkit itself has no dependencies
+//   npx playwright install chromium webkit firefox
+//   npm run dev &          # serve the gallery
+//   npm run check          # or: ONLY=firefox npm run check
+//
+// Screenshots go to .check/; problems are printed and written to .check/issues.txt.
+const PAGE = process.env.URL ?? 'http://127.0.0.1:8417/';
+const OUT = path.resolve('.check');
+fs.mkdirSync(OUT, { recursive: true });
+const axeSrc = fs.readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+
+const engines = { chromium, webkit, firefox };
+const contexts = {
+  desktop: () => ({ viewport: { width: 1000, height: 820 }, deviceScaleFactor: 1 }),
+  phone: (name) =>
+    name === 'firefox'
+      ? { viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 1 } // Firefox can't emulate isMobile
+      : { ...devices['iPhone 13'], deviceScaleFactor: 1 },
+};
+
+const issues = [];
+const note = (where, msg) => issues.push(`[${where}] ${msg}`);
+
+async function check(page, where, label, fn) {
+  try {
+    const r = await fn();
+    if (r !== true && r !== undefined) note(where, `${label}: ${typeof r === 'string' ? r : JSON.stringify(r)}`);
+  } catch (e) {
+    note(where, `${label}: THREW ${e.message.split('\n')[0]}`);
+  }
+}
+
+for (const [ename, engine] of Object.entries(engines)) {
+  if (process.env.ONLY && !process.env.ONLY.split(',').includes(ename)) continue;
+  let browser;
+  try {
+    browser = await engine.launch();
+  } catch (e) {
+    note(ename, `could not launch: ${e.message.split('\n')[0]}`);
+    continue;
+  }
+  for (const [cname, mk] of Object.entries(contexts)) {
+    const where = `${ename}/${cname}`;
+    const ctx = await browser.newContext(mk(ename));
+    const page = await ctx.newPage();
+    page.on('console', (m) => m.type() === 'error' && note(where, `console error: ${m.text()}`));
+    page.on('pageerror', (e) => note(where, `page error: ${e.message}`));
+    page.on('requestfailed', (r) => note(where, `request failed: ${r.url()}`));
+    page.on('response', (r) => r.status() >= 400 && note(where, `HTTP ${r.status()}: ${r.url()}`));
+
+    await page.goto(PAGE, { waitUntil: 'networkidle' });
+    await page.evaluate(() => localStorage.clear());
+    await page.reload({ waitUntil: 'networkidle' });
+    const phone = cname === 'phone';
+
+    await page.screenshot({ path: `${OUT}/${ename}-${cname}-1-widgets.png`, fullPage: phone });
+
+    // Layout
+    await check(page, where, 'horizontal overflow', () =>
+      page.evaluate(() => {
+        const d = document.documentElement;
+        if (d.scrollWidth > d.clientWidth + 1) {
+          const wide = [...document.querySelectorAll('.gl *')]
+            .filter((e) => e.getBoundingClientRect().right > d.clientWidth + 1)
+            .slice(0, 5)
+            .map((e) => e.className || e.tagName);
+          return `scrollWidth ${d.scrollWidth} > ${d.clientWidth}; e.g. ${wide.join(', ')}`;
+        }
+        return true;
+      })
+    );
+
+    // Elements that overflow their own box (clipped text etc.)
+    await check(page, where, 'clipped controls', () =>
+      page.evaluate(() => {
+        const bad = [...document.querySelectorAll('.gl-button, .gl-tab, .gl-toolbar__button, .gl-combo > select, .gl-textfield')]
+          .filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1)
+          .map((e) => `${e.className}:"${(e.textContent || e.value).trim().slice(0, 15)}" ${e.scrollWidth}>${e.clientWidth}`);
+        return bad.length ? bad.join('; ') : true;
+      })
+    );
+
+    // Colour sanity: accent text is white
+    await check(page, where, 'default button text colour', () =>
+      page.evaluate(() => {
+        const c = getComputedStyle(document.querySelector('.gl-button--default')).color;
+        return c === 'rgb(255, 255, 255)' || c;
+      })
+    );
+
+    // Touch targets on phone
+    if (phone) {
+      await check(page, where, 'small touch targets (<32px)', () =>
+        page.evaluate(() => {
+          const small = [...document.querySelectorAll('button, input, select, [role=tab], tbody tr')]
+            .filter((e) => e.offsetParent && !e.closest('[hidden]'))
+            .map((e) => [e, (e.closest('label') ?? e).getBoundingClientRect()]) // a label's whole area is tappable
+            .filter(([e, r]) => r.height < 32 || (r.width < 32 && e.type !== 'range'))
+            .map(([e, r]) => `${e.tagName.toLowerCase()}.${e.className || e.type}(${Math.round(r.width)}x${Math.round(r.height)})`);
+          return small.length ? [...new Set(small)].join('; ') : true;
+        })
+      );
+    }
+
+    // Menus open, stay on screen, close with Escape
+    const nMenus = await page.locator('.gl-menubar__button').count();
+    for (let i = 0; i < nMenus; i++) {
+      const btn = page.locator('.gl-menubar__button').nth(i);
+      await btn.click();
+      await check(page, where, `menu ${i} open & on screen`, () =>
+        page.evaluate((i) => {
+          const m = document.querySelectorAll('.gl-menu')[i];
+          if (m.hidden) return 'did not open';
+          const r = m.getBoundingClientRect();
+          if (r.left < 0 || r.right > innerWidth) return `off screen ${Math.round(r.left)}..${Math.round(r.right)} of ${innerWidth}`;
+          return true;
+        }, i)
+      );
+      if (i === nMenus - 1) await page.screenshot({ path: `${OUT}/${ename}-${cname}-2-menu.png` });
+      await page.keyboard.press('Escape');
+      await check(page, where, `menu ${i} closes on Escape`, () =>
+        page.evaluate((i) => document.querySelectorAll('.gl-menu')[i].hidden || 'still open', i)
+      );
+    }
+
+    // Menu keyboard: focus File, ArrowDown opens and focuses first item
+    if (!phone) {
+      await page.locator('.gl-menubar__button').first().focus();
+      await page.keyboard.press('ArrowDown');
+      await check(page, where, 'menu ArrowDown focuses first item', () =>
+        page.evaluate(() => document.activeElement.classList.contains('gl-menu__item') || `focus on ${document.activeElement.className}`)
+      );
+      await page.keyboard.press('ArrowRight');
+      await check(page, where, 'menu ArrowRight moves to Edit menu', () =>
+        page.evaluate(() => !document.querySelectorAll('.gl-menu')[1].hidden || 'Edit not open')
+      );
+      await page.keyboard.press('Escape');
+    }
+
+    // Toggle button
+    await page.locator('.gl-button[aria-pressed]').first().click();
+    await check(page, where, 'toggle button toggles', () =>
+      page.evaluate(() => document.querySelector('.gl-button[aria-pressed]').getAttribute('aria-pressed') === 'true' || 'not pressed')
+    );
+
+    // List view: click + keyboard
+    await page.locator('.gl-listview tbody tr').first().click();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await check(page, where, 'listview keyboard selection', () =>
+      page.evaluate(() => {
+        const sel = document.querySelector('.gl-listview tr[aria-selected=true]');
+        const ok = sel?.textContent.includes('Terminal') && document.activeElement === sel;
+        return ok || `selected=${sel?.textContent.trim().slice(0, 12)} focus=${document.activeElement.tagName}`;
+      })
+    );
+
+    // Slider updates output
+    await page.locator('#s-volume').focus();
+    await page.keyboard.press('ArrowRight');
+    await check(page, where, 'slider updates output', () =>
+      page.evaluate(() => document.querySelector('#o-volume').textContent === '69%' || document.querySelector('#o-volume').textContent)
+    );
+
+    // Text field typing
+    await page.locator('#f-name').fill('Hello');
+    await check(page, where, 'text field accepts input', () =>
+      page.evaluate(() => document.querySelector('#f-name').value === 'Hello' || 'no')
+    );
+
+    // Tabs via click and keyboard
+    await page.locator('#tab-appearance').click();
+    await check(page, where, 'tab click shows panel', () =>
+      page.evaluate(() => !document.querySelector('#panel-appearance').hidden || 'hidden')
+    );
+    await page.screenshot({ path: `${OUT}/${ename}-${cname}-3-appearance.png`, fullPage: phone });
+    await page.keyboard.press('ArrowRight');
+    await check(page, where, 'tab ArrowRight moves to Dialogs', () =>
+      page.evaluate(() => !document.querySelector('#panel-dialogs').hidden || 'not moved')
+    );
+    await page.screenshot({ path: `${OUT}/${ename}-${cname}-4-dialogs.png`, fullPage: phone });
+
+    // Scheme switch via select and radio
+    await page.selectOption('#scheme', 'meadow');
+    await check(page, where, 'scheme select switches', () =>
+      page.evaluate(() => document.documentElement.dataset.glScheme === 'meadow' && document.querySelector('input[name=scheme][value=meadow]').checked || 'no')
+    );
+    await page.locator('#tab-widgets').click();
+    await page.screenshot({ path: `${OUT}/${ename}-${cname}-5-meadow.png`, fullPage: phone });
+    await page.selectOption('#scheme', 'glacier');
+
+    // Window: shade, close, reopen, drag
+    if (!phone) {
+      await page.locator('#gallery > .gl-titlebar [data-gl-window=minimize]').click();
+      await check(page, where, 'shade', () => page.evaluate(() => document.querySelector('#gallery').classList.contains('is-shaded') || 'no'));
+      await page.locator('#gallery > .gl-titlebar [data-gl-window=minimize]').click();
+
+      const bar = page.locator('#gallery > .gl-titlebar');
+      const b0 = await page.locator('#gallery').boundingBox();
+      const tb = await bar.boundingBox();
+      await page.mouse.move(tb.x + 200, tb.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(tb.x + 150, tb.y + 60, { steps: 5 });
+      await page.mouse.up();
+      const b1 = await page.locator('#gallery').boundingBox();
+      await check(page, where, 'drag moves window', () =>
+        Math.abs(b1.x - (b0.x - 50)) < 3 && Math.abs(b1.y - (b0.y + 50)) < 3 ? true : `moved ${b1.x - b0.x},${b1.y - b0.y}`
+      );
+
+      await page.locator('#gallery > .gl-titlebar [data-gl-window=close]').click();
+      await check(page, where, 'close hides window', () => page.evaluate(() => document.querySelector('#gallery').hidden || 'visible'));
+      await page.locator('#gallery-icon').dblclick();
+      await check(page, where, 'desktop icon reopens', () => page.evaluate(() => !document.querySelector('#gallery').hidden || 'hidden'));
+    } else {
+      await check(page, where, 'phone: window fills width', async () => {
+        const b = await page.locator('#gallery').boundingBox();
+        const vw = page.viewportSize().width;
+        return (b.x === 0 && Math.abs(b.width - vw) < 1) || `x=${b.x} w=${b.width} vw=${vw}`;
+      });
+      await page.locator('#gallery > .gl-titlebar [data-gl-window=close]').tap();
+      await check(page, where, 'phone: desktop icon visible after close', () =>
+        page.evaluate(() => getComputedStyle(document.querySelector('#gallery-icon')).display !== 'none' || 'icon hidden')
+      );
+      await page.locator('#gallery-icon').dblclick();
+    }
+
+    // axe accessibility (WCAG 2.1 A/AA)
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.addScriptTag({ content: axeSrc });
+    const axe = await page.evaluate(async () => {
+      const r = await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] });
+      return r.violations.map((v) => `${v.id} (${v.impact}) x${v.nodes.length}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+    });
+    for (const v of axe) note(where, `axe: ${v}`);
+
+    await ctx.close();
+  }
+
+  // Chromium-only preference emulations
+  if (ename === 'chromium') {
+    for (const [label, media] of [
+      ['forced-colors', { forcedColors: 'active' }],
+      ['dark-scheme', { colorScheme: 'dark' }],
+      ['reduced-motion', { reducedMotion: 'reduce' }],
+    ]) {
+      const ctx = await browser.newContext({ viewport: { width: 1000, height: 820 } });
+      const page = await ctx.newPage();
+      page.on('pageerror', (e) => note(`chromium/${label}`, `page error: ${e.message}`));
+      await page.emulateMedia(media);
+      await page.goto(PAGE, { waitUntil: 'networkidle' });
+      await page.screenshot({ path: `${OUT}/chromium-${label}.png` });
+      await ctx.close();
+    }
+  }
+  await browser.close();
+}
+
+fs.writeFileSync(`${OUT}/issues.txt`, issues.join('\n') + '\n');
+console.log(issues.length ? issues.join('\n') : 'NO ISSUES');
