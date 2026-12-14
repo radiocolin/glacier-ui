@@ -7,6 +7,11 @@ body:has(> .gl-desktop) {
   overflow: hidden;
 }
 
+/* An app, not a document: no double-tap zoom (pinch zoom still works). */
+.gl {
+  touch-action: manipulation;
+}
+
 .gl-desktop {
   position: relative;
   height: 100vh;

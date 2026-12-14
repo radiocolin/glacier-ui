@@ -66,6 +66,15 @@ ICONS = {
         flat('<path d="M10.1 5.8h3.8v4.3h4.3v3.8h-4.3v4.3h-3.8v-4.3H5.8v-3.8h4.3z" fill="url(#plus)" '
              'stroke="#1f5e0d" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"/>'),
     ],
+    "document": [
+        flat('<defs><linearGradient id="sheet" x1="0" y1="0" x2="1" y2="1">'
+             '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe5ee"/></linearGradient></defs>'
+             '<path d="M5.5 2.5h8.5l5 5v13.2c0 .5-.4.8-.8.8H5.5c-.5 0-.8-.3-.8-.8V3.3c0-.5.3-.8.8-.8z" '
+             'fill="url(#sheet)" stroke="#6f7e92" stroke-width=".8" stroke-linejoin="round"/>'
+             '<path d="M14 2.5v4.2c0 .5.3.8.8.8H19z" fill="#c9d3e0" stroke="#6f7e92" stroke-width=".8" stroke-linejoin="round"/>'
+             '<g stroke="#4a78c2" stroke-width="1.1" stroke-linecap="round">'
+             '<path d="M7.5 11h9M7.5 13.6h9M7.5 16.2h9M7.5 18.8h5.5"/></g>'),
+    ],
     "folder": [
         layer(M["folder"], BLUE, gloss=False),
         layer("M2 9.5h20V18c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2z", (BLUE[0], "#79a8e6", BLUE[1], BLUE[3])),

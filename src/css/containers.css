@@ -111,3 +111,55 @@
   align-items: center;
   gap: var(--gl-gap, 8px);
 }
+
+/* Page view: a document as a sheet of paper on a grey desk, as a word
+   processor shows it.
+     <div class="gl-pageview"><article class="gl-paper">…</article></div> */
+.gl-pageview {
+  overflow: auto;
+  padding: 24px 16px 32px;
+  border: 1px solid var(--gl-border);
+  background: color-mix(in srgb, var(--gl-text-disabled) 70%, var(--gl-window-bg));
+  box-shadow: var(--gl-shadow-sunken);
+}
+
+.gl-paper {
+  box-sizing: border-box;
+  max-width: 680px;
+  min-height: 880px;
+  margin: 0 auto;
+  padding: 56px 64px;
+  background: var(--gl-base);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.25);
+  line-height: 1.5;
+  user-select: text;
+  cursor: auto;
+}
+
+.gl-paper > :first-child {
+  margin-top: 0;
+}
+
+.gl-paper p,
+.gl-paper ul {
+  margin: 0 0 0.7em;
+}
+
+.gl-paper ul {
+  padding-left: 1.3em;
+}
+
+.gl-paper li + li {
+  margin-top: 0.3em;
+}
+
+@media (max-width: 640px) {
+  .gl-pageview {
+    padding: 10px 6px 16px;
+  }
+
+  .gl-paper {
+    min-height: 0;
+    padding: 24px 20px;
+  }
+}
