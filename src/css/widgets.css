@@ -348,6 +348,12 @@
   text-align: center;
 }
 
+/* On the rim, at one-thirty, rather than the box's empty corner. */
+.gl-widget--clock > .gl-widget__close {
+  top: calc(var(--gl-widget-width) * 0.146 - 11px);
+  right: calc(var(--gl-widget-width) * 0.146 - 11px);
+}
+
 .gl-clock {
   display: block;
   width: 100%;
@@ -367,7 +373,7 @@
 
 .gl-clock__numeral {
   fill: #2b313a;
-  font: bold 8px var(--gl-font);
+  font: bold 7.5px var(--gl-font);
   text-anchor: middle;
   dominant-baseline: central;
 }

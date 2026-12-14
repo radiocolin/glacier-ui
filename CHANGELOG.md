@@ -14,6 +14,8 @@
   the markup.
 - Optional `src/extras/pixel-display.js`: an LED-matrix widget that rotates
   through 64x32 renders, for showcasing Tidbyt apps.
+- Plastik scrollbars, always shown, on the browser's own scrolling (full
+  styling in Chromium and Safari, colours in Firefox; touch keeps native).
 - Apps: desktop icons launch windows with `data-gl-launch`; `openWindow()`.
 - Optional `src/extras/pebble/`: PebbleOS (WebAssembly) running real `.pbw`
   watchfaces in a window, with the page as the phone (buttons, time zone,

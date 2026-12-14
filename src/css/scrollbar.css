@@ -1,0 +1,102 @@
+/* Scrollbars: Plastik-style, always shown, on the browser's own scrolling.
+   Chromium and Safari style them fully; Firefox takes the colours only.
+   Touch screens keep their native overlay scrollbars. Zero-specificity
+   selectors, so a component can still hide or restyle its own. */
+
+@media (hover: hover) and (pointer: fine) {
+  :where(.gl, .gl *)::-webkit-scrollbar {
+    width: 15px;
+    height: 15px;
+    background: var(--gl-pane-bg);
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-track {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gl-border-light) 45%, var(--gl-pane-bg)), var(--gl-pane-bg));
+    border: 1px solid var(--gl-border-light);
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-track:horizontal {
+    background: var(--gl-grad-sunken);
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-thumb {
+    min-height: 24px;
+    min-width: 24px;
+    border: 1px solid var(--gl-border);
+    border-radius: var(--gl-radius);
+    background:
+      /* three grip lines in the middle */
+      linear-gradient(var(--gl-border-light), var(--gl-border-light)) center / 7px 1px no-repeat,
+      linear-gradient(var(--gl-border-light), var(--gl-border-light)) center calc(50% - 3px) / 7px 1px no-repeat,
+      linear-gradient(var(--gl-border-light), var(--gl-border-light)) center calc(50% + 3px) / 7px 1px no-repeat,
+      linear-gradient(90deg, var(--gl-highlight), var(--gl-pane-bg) 55%, color-mix(in srgb, var(--gl-border-light) 55%, var(--gl-pane-bg)));
+    box-shadow: inset 1px 1px 0 var(--gl-highlight);
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-thumb:horizontal {
+    background:
+      linear-gradient(var(--gl-border-light), var(--gl-border-light)) center / 1px 7px no-repeat,
+      linear-gradient(var(--gl-border-light), var(--gl-border-light)) calc(50% - 3px) center / 1px 7px no-repeat,
+      linear-gradient(var(--gl-border-light), var(--gl-border-light)) calc(50% + 3px) center / 1px 7px no-repeat,
+      var(--gl-grad-button);
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-thumb:hover {
+    border-color: var(--gl-accent-edge);
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-thumb:active {
+    border-color: var(--gl-accent-edge);
+    background: var(--gl-accent-hi);
+  }
+
+  /* One arrow button at each end. */
+  :where(.gl, .gl *)::-webkit-scrollbar-button:single-button {
+    display: block;
+    width: 15px;
+    height: 15px;
+    border: 1px solid var(--gl-border);
+    border-radius: var(--gl-radius);
+    background-color: var(--gl-pane-bg);
+    background-repeat: no-repeat;
+    background-position: center;
+    box-shadow: inset 1px 1px 0 var(--gl-highlight);
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-button:single-button:active {
+    background-color: var(--gl-border-light);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-button:double-button {
+    display: none;
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 4L3.5 0L7 4z' fill='%233b4250'/%3E%3C/svg%3E");
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0L3.5 4L7 0z' fill='%233b4250'/%3E%3C/svg%3E");
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M4 0L0 3.5L4 7z' fill='%233b4250'/%3E%3C/svg%3E");
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-button:single-button:horizontal:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0L4 3.5L0 7z' fill='%233b4250'/%3E%3C/svg%3E");
+  }
+
+  :where(.gl, .gl *)::-webkit-scrollbar-corner {
+    background: var(--gl-window-bg);
+  }
+
+  /* Firefox: colours only. Kept away from Chromium, where setting
+     scrollbar-color would switch off the styling above. */
+  @supports not selector(::-webkit-scrollbar) {
+    :where(.gl, .gl *) {
+      scrollbar-color: var(--gl-text-disabled) var(--gl-pane-bg);
+    }
+  }
+}

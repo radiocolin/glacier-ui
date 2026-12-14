@@ -237,12 +237,12 @@ registerWidget('clock', {
   const id = `glc${++uid}`;
   const ticks = Array.from({ length: 60 }, (_, i) => {
     const major = i % 5 === 0;
-    return `<line class="gl-clock__tick${major ? ' gl-clock__tick--major' : ''}" x1="50" y1="${major ? 9.5 : 10}" x2="50" y2="${major ? 15 : 12.5}" transform="rotate(${i * 6} 50 50)"/>`;
+    return `<line class="gl-clock__tick${major ? ' gl-clock__tick--major' : ''}" x1="50" y1="${major ? 9.5 : 10}" x2="50" y2="${major ? 14 : 12}" transform="rotate(${i * 6} 50 50)"/>`;
   }).join('');
   const numerals = [12, 3, 6, 9]
     .map((n, i) => {
       const a = (i * Math.PI) / 2;
-      return `<text class="gl-clock__numeral" x="${50 + 28 * Math.sin(a)}" y="${50 - 28 * Math.cos(a)}">${n}</text>`;
+      return `<text class="gl-clock__numeral" x="${50 + 26 * Math.sin(a)}" y="${50 - 26 * Math.cos(a)}">${n}</text>`;
     })
     .join('');
 
@@ -271,7 +271,7 @@ registerWidget('clock', {
       <path class="gl-clock__hand" data-hand="m" d="M48.9 55 49.5 16h1l.6 39z"/>
       <path class="gl-clock__hand gl-clock__hand--second" data-hand="s" d="M49.6 58h.8l.3-44h-1.4z"/>
       <circle class="gl-clock__cap" cx="50" cy="50" r="2.6"/>
-      <ellipse cx="50" cy="28" rx="34" ry="20" fill="url(#${id}g)"/>
+      <ellipse cx="50" cy="24" rx="30" ry="14" fill="url(#${id}g)" opacity=".6"/>
     </svg>
     <div class="gl-clock__digital" role="timer" aria-live="off"></div>`;
 
