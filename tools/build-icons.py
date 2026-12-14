@@ -35,8 +35,8 @@ M = {
 }
 
 # Palettes: (highlight, middle, shadow, rim)
-BLUE = ("#a9cdf8", "#4d88d8", "#2a5aa8", "#173f7c")
-GREEN = ("#b4ee8c", "#55b92f", "#2f8a18", "#1f5e0d")
+BLUE = ("#8fc0f7", "#3f7fd6", "#1f4f9e", "#143a75")
+GREEN = ("#9be66a", "#46ad22", "#22780f", "#1a560b")
 AMBER = ("#ffe08a", "#f5b52a", "#d4860c", "#8a5208")
 STEEL = ("#f2f4f7", "#b5bdc6", "#7f8994", "#4a525b")
 RED = ("#f8a088", "#e0533a", "#b8321e", "#7f1a0f")
@@ -58,8 +58,9 @@ def flat(svg):
 
 ICONS = {
     "add": [
-        flat('<circle cx="12" cy="12" r="8" fill="#fff"/>'),
-        layer(M["add_circle"], GREEN),
+        layer("M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z", GREEN),
+        flat('<path d="M10.1 5.8h3.8v4.3h4.3v3.8h-4.3v4.3h-3.8v-4.3H5.8v-3.8h4.3z" fill="url(#plus)" '
+             'stroke="#1f5e0d" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"/>'),
     ],
     "folder": [
         layer(M["folder"], BLUE, gloss=False),
@@ -85,8 +86,11 @@ ICONS = {
         layer(M["sync"], BLUE, rim=1.3),
     ],
     "help": [
-        flat('<circle cx="12" cy="12" r="8" fill="#fff"/>'),
-        layer(M["help"], BLUE),
+        layer("M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z", BLUE),
+        flat('<g stroke="#143a75" stroke-width="4.3" stroke-linecap="round" fill="none">'
+             '<path d="M9 9.4a3 3 0 1 1 4.4 2.6c-1 .6-1.4 1.1-1.4 2.3v.3"/><path d="M12 17.7v.01"/></g>'
+             '<g stroke="url(#plus)" stroke-width="2.6" stroke-linecap="round" fill="none">'
+             '<path d="M9 9.4a3 3 0 1 1 4.4 2.6c-1 .6-1.4 1.1-1.4 2.3v.3"/><path d="M12 17.7v.01"/></g>'),
     ],
     "home": [
         layer(M["home"], CREAM, clip=(0, 11.6, 24, 13)),
@@ -136,7 +140,8 @@ def render(name, layers):
         )
         if L["gloss"]:
             defs.append(f'<clipPath id="c{i}"><path d="{L["d"]}"/></clipPath>')
-            body.append(f'<ellipse cx="12" cy="4" rx="13" ry="8.5" fill="url(#gloss)" clip-path="url(#c{i})"/>')
+            body.append(f'<ellipse cx="12" cy="20.5" rx="9" ry="5" fill="url(#glow)" clip-path="url(#c{i})"/>')
+            body.append(f'<ellipse cx="12" cy="2.6" rx="12.5" ry="9.4" fill="url(#gloss)" clip-path="url(#c{i})"/>')
         body.append("</g>")
 
     return (
@@ -144,8 +149,14 @@ def render(name, layers):
         "<!-- Based on Material Icons (Apache-2.0); see LICENSE-material.txt -->"
         "<defs>"
         '<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="#fff" stop-opacity=".75"/>'
-        '<stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>'
+        '<stop offset="0" stop-color="#fff" stop-opacity=".95"/>'
+        '<stop offset=".7" stop-color="#fff" stop-opacity=".35"/>'
+        '<stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient>'
+        '<radialGradient id="glow" cx=".5" cy=".5" r=".5">'
+        '<stop offset="0" stop-color="#fff" stop-opacity=".45"/>'
+        '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+        '<linearGradient id="plus" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e6eef5"/></linearGradient>'
         '<filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">'
         '<feDropShadow dx="0" dy=".7" stdDeviation=".6" flood-color="#000" flood-opacity=".35"/></filter>'
         + "".join(defs)
