@@ -9,6 +9,9 @@
  *   leave the field), Subject and the message. data-gl-from-placeholder sets
  *   the From field's placeholder. Inside a window with a .gl-statusbar, progress and errors show
  *   there. What's typed is kept in this browser until it's sent.
+ * - After a send the window shows the done message and OK, which closes
+ *   the window (gl-close, as its close button does). Closed, it's ready for
+ *   a new message.
  * - Send POSTs JSON { email, subject, message, website } to the endpoint.
  *   website is a hidden field people leave empty (bots don't). The endpoint
  *   answers { ok: true }, or { error } with one of rate, challenge, invalid,
@@ -33,7 +36,8 @@ const LABELS = {
   from: 'From:',
   subject: 'Subject:',
   sending: 'Sending…',
-  done: 'Message sent.',
+  done: 'Message sent successfully.',
+  ok: 'OK',
   rate: 'Too many messages. Try again in a minute.',
   challenge: "Couldn't check that you're a person. Try again.",
   badEmail: 'Enter a valid email address.',
@@ -115,7 +119,9 @@ function mount(el) {
     body,
     trap,
   );
-  el.append(toolbar, form);
+  const okBtn = h('button', { type: 'button', className: 'gl-button gl-button--default' }, L.ok);
+  const doneView = h('div', { className: 'gl-mail__done', hidden: true }, h('p', { textContent: L.done }), okBtn);
+  el.append(toolbar, form, doneView);
 
   // Status: in the window's status bar when there is one.
   const status = h('span', { className: 'gl-statusbar__text gl-mail__status', role: 'status' });
@@ -211,10 +217,32 @@ function mount(el) {
     saveDraft();
     setTimeout(() => {
       progress.hidden = true;
-      say(L.done);
+      say('');
+      toolbar.hidden = true;
+      form.hidden = true;
+      doneView.hidden = false;
+      okBtn.focus();
     }, 300);
     el.dispatchEvent(new CustomEvent('gl-mail-sent', { bubbles: true, detail: { message } }));
   });
+
+  // Back to a new message: after OK, or once the window is closed.
+  const reset = () => {
+    doneView.hidden = true;
+    toolbar.hidden = false;
+    form.hidden = false;
+  };
+  const win = el.closest('.gl-window');
+  okBtn.addEventListener('click', () => {
+    const close = win?.querySelector('[data-gl-window="close"]');
+    if (close) close.click();
+    else reset();
+  });
+  if (win) {
+    new MutationObserver(() => {
+      if (win.hidden && !doneView.hidden) reset();
+    }).observe(win, { attributes: true, attributeFilter: ['hidden'] });
+  }
 
   el.mail = { focus: () => (email.value ? (subject.value ? body : subject) : email).focus() };
 }

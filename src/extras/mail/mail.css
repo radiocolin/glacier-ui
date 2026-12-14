@@ -23,6 +23,9 @@
   min-height: 0;
 }
 
+.gl-mail__toolbar[hidden],
+.gl-mail__compose[hidden],
+.gl-mail__done[hidden],
 .gl-mail__progress[hidden] {
   display: none;
 }
@@ -72,6 +75,26 @@
   width: 1px;
   height: 1px;
   opacity: 0;
+}
+
+/* After sending */
+
+.gl-mail__done {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+}
+
+.gl-mail__done p {
+  margin: 0;
+}
+
+.gl-mail__done .gl-button {
+  min-width: 84px;
 }
 
 /* Status */
