@@ -134,13 +134,13 @@ export function mountPebbleApp(el, options = {}) {
   let location = options.location ?? null;
 
   // A whole number of device pixels per watch pixel, keeping the screen
-  // crisp: as big as fits the width and the screen's height, up to 1.5 CSS
-  // pixels. The artwork is 293 x 432.
+  // crisp: actual size (one CSS pixel), smaller only when it doesn't fit.
+  // The artwork is 293 x 432.
   const fit = () => {
     const dpr = devicePixelRatio || 1;
     const wide = (el.clientWidth - 16) / 293;
     const tall = (window.innerHeight - 220) / 432;
-    const px = Math.max(0.5, Math.floor(Math.min(1.5, wide, tall) * dpr) / dpr);
+    const px = Math.max(0.5, Math.floor(Math.min(1, wide, tall) * dpr) / dpr);
     if (device.style.getPropertyValue('--gl-pebble-px') !== `${px}px`) device.style.setProperty('--gl-pebble-px', `${px}px`);
   };
 
