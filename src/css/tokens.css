@@ -140,6 +140,8 @@
 [data-gl-scheme] {
   --gl-grad-accent: linear-gradient(var(--gl-accent-hi), var(--gl-accent) 38%, var(--gl-accent-lo));
   --gl-grad-title: linear-gradient(var(--gl-title-hi), var(--gl-title) 45%, var(--gl-title-lo));
+  --gl-grad-title-inactive: linear-gradient(#f4f5f7, #dcdfe4 55%, #cdd1d8);
+  --gl-title-inactive-text: #5b626c;
   --gl-focus-ring: 0 0 0 2px color-mix(in srgb, var(--gl-accent) 35%, transparent);
   --gl-hover-edge: color-mix(in srgb, var(--gl-accent) 65%, var(--gl-border));
 }

@@ -125,7 +125,6 @@ function setup(dash) {
   const add = document.createElement('button');
   add.type = 'button';
   add.className = 'gl-dashboard__add';
-  add.textContent = '+';
   add.setAttribute('aria-label', 'Widget bar');
   add.setAttribute('aria-expanded', 'false');
   add.setAttribute('aria-controls', trayId);

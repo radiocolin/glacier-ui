@@ -138,7 +138,7 @@
 }
 
 .gl-desktop__icons > .gl-desktop-icon {
-  position: static;
+  position: relative;
   justify-self: center;
 }
 

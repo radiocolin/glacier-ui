@@ -73,6 +73,18 @@ ICONS = {
              '<circle cx="14.5" cy="7.3" r="1.7" fill="#4caf3e" stroke="#1f5e0d" stroke-width=".5"/>'
              '<circle cx="17.5" cy="11.5" r="1.7" fill="#3373cf" stroke="#143a75" stroke-width=".5"/>'),
     ],
+    "power": [
+        layer("M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z", RED),
+        flat('<g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">'
+             '<path d="M8.4 8.2a5.2 5.2 0 1 0 7.2 0"/><path d="M12 5.8v5.4"/></g>'),
+    ],
+    "print": [
+        flat('<path d="M7 2.5h10v6H7z" fill="#fff" stroke="#6f7e92" stroke-width=".8"/>'),
+        layer("M19 8H5c-1.66 0-3 1.34-3 3v6h4v-3h12v3h4v-6c0-1.66-1.34-3-3-3z", STEEL),
+        flat('<path d="M7 14h10v7.5H7z" fill="#fff" stroke="#6f7e92" stroke-width=".8"/>'
+             '<path d="M9 16.8h6M9 19h4" stroke="#4a78c2" stroke-width="1" stroke-linecap="round"/>'
+             '<circle cx="18" cy="11" r=".9" fill="#46ad22"/>'),
+    ],
     "document": [
         flat('<defs><linearGradient id="sheet" x1="0" y1="0" x2="1" y2="1">'
              '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe5ee"/></linearGradient></defs>'

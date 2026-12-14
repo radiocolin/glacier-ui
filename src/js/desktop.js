@@ -21,6 +21,14 @@ export function initDesktopIcons(root = document) {
 
     const select = (icon) => {
       for (const i of icons()) i.classList.toggle('is-selected', i === icon);
+      const img = icon?.querySelector('img');
+      if (!img) return;
+      // The halftone overlay takes the icon's shape and box (window.css).
+      icon.style.setProperty('--gl-icon-mask', `url("${img.currentSrc || img.src}")`);
+      icon.style.setProperty('--gl-icon-x', `${img.offsetLeft}px`);
+      icon.style.setProperty('--gl-icon-y', `${img.offsetTop}px`);
+      icon.style.setProperty('--gl-icon-w', `${img.offsetWidth}px`);
+      icon.style.setProperty('--gl-icon-h', `${img.offsetHeight}px`);
     };
 
     // Clicking the desktop itself clears the selection.
@@ -86,10 +94,16 @@ export function initDesktopIcons(root = document) {
             icon.setPointerCapture(ev.pointerId);
             icon.classList.add('is-dragging');
           }
-          // Stay on the desktop: the icon's area within its container.
-          const box = icon.offsetParent ?? desktop;
-          const x = Math.min(Math.max(x0 + dx, 0), box.clientWidth - icon.offsetWidth);
-          const y = Math.min(Math.max(y0 + dy, 0), box.clientHeight - icon.offsetHeight);
+          // Anywhere on the desktop (above its panel), even when the icon
+          // lives in an arranged column: clamp in desktop coordinates.
+          const area = desktop.getBoundingClientRect();
+          const parent = (icon.offsetParent ?? desktop).getBoundingClientRect();
+          const panel = desktop.querySelector(':scope > .gl-panel');
+          const bottom = panel ? panel.getBoundingClientRect().top : area.bottom;
+          const ox = parent.left - area.left;
+          const oy = parent.top - area.top;
+          const x = Math.min(Math.max(x0 + dx, -ox), area.width - ox - icon.offsetWidth);
+          const y = Math.min(Math.max(y0 + dy, -oy), bottom - area.top - oy - icon.offsetHeight);
           icon.style.left = `${x}px`;
           icon.style.top = `${y}px`;
         };

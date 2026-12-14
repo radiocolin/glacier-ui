@@ -112,15 +112,21 @@
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.75);
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 28%, #ffffff 0, #e4e9f0 45%, #9ba7b6 100%);
+  /* The plus is drawn, so it sits dead centre and turns into an x cleanly. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5v11M2.5 8h11' stroke='%232b313a' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 50% no-repeat,
+    radial-gradient(circle at 50% 28%, #ffffff 0, #e4e9f0 45%, #9ba7b6 100%);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.15);
-  color: #2b313a;
-  font: bold 24px/1 var(--gl-font);
   transition: rotate 0.2s;
 }
 
 .gl-dashboard__add[aria-expanded="true"] {
   rotate: 45deg;
+}
+
+/* With the bar open, the button sits in it, centred on its row. */
+.gl-dashboard__tray:not([hidden]) ~ .gl-dashboard__add {
+  bottom: calc((74px - 38px) / 2);
 }
 
 /* The widget bar: a strip along the bottom listing every widget. */
