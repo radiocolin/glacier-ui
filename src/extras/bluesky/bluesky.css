@@ -126,12 +126,20 @@
   padding: 10px 12px;
 }
 
+.gl-bluesky__post {
+  cursor: pointer;
+}
+
 .gl-bluesky__post + .gl-bluesky__post {
   border-top: 1px solid var(--gl-border-light);
 }
 
 .gl-bluesky__post:nth-child(even) {
   background: var(--gl-alt-base);
+}
+
+.gl-bluesky__post:hover {
+  background: color-mix(in srgb, var(--gl-accent) 8%, var(--gl-base));
 }
 
 .gl-bluesky__reason {

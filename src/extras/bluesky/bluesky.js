@@ -12,7 +12,7 @@
  *   posts_with_media or posts_and_author_threads.
  * - data-gl-limit: posts per page (default 25).
  * - Or from script: mountBluesky(el, { handle, filter, limit }).
- * Posts link to bsky.app. Emits `gl-bluesky` { profile } once the profile loads.
+ * Posts open on bsky.app (click one, or its timestamp). Emits `gl-bluesky` { profile } once the profile loads.
  */
 
 const API = 'https://public.api.bsky.app/xrpc/';
@@ -83,6 +83,14 @@ export function mountBluesky(el, { handle, filter = 'posts_no_replies', limit = 
   });
   io.observe(el);
   button.addEventListener('click', page);
+
+  // A click anywhere on a post opens it on bsky.app (its own links, images
+  // and selected text aside); the timestamp is the keyboard's way there.
+  feed.addEventListener('click', (e) => {
+    const post = e.target.closest('.gl-bluesky__post');
+    if (!post || e.target.closest('a, button') || getSelection()?.toString()) return;
+    window.open(post.dataset.href, '_blank', 'noopener');
+  });
 }
 
 /* -- Rendering ------------------------------------------------------------ */
@@ -113,7 +121,7 @@ function item({ post, reason }) {
   const when = new Date(post.record.createdAt ?? post.indexedAt);
   const repost = reason?.$type === 'app.bsky.feed.defs#reasonRepost';
   return `
-    <li class="gl-bluesky__post">
+    <li class="gl-bluesky__post" data-href="${attr(url)}">
       ${repost ? `<div class="gl-bluesky__reason">Reposted by ${esc(reason.by.displayName || reason.by.handle)}</div>` : ''}
       <img class="gl-bluesky__avatar" src="${attr(a.avatar ?? '')}" alt="">
       <div class="gl-bluesky__main">
