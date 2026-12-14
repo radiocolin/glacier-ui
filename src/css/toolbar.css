@@ -98,6 +98,7 @@
 
 .gl-sizegrip {
   align-self: flex-end;
+  margin-left: auto;
   width: 14px;
   height: 14px;
   flex: none;

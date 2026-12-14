@@ -61,14 +61,6 @@ def flat(svg):
 
 
 ICONS = {
-    # StoneFruit: a glossy peach, with its cleft and a leaf.
-    "stonefruit": [
-        layer("M5.2 5.8C8.4 3.9 11.6 4.4 13.4 5.9 16.6 4.5 20 5.5 21 9.6c1.2 5-1.7 11.4-8.6 11.4C5.6 21 2.6 15.1 3.1 10.6c.2-1.9 1-3.6 2.1-4.8z",
-              ("#ffd9b0", "#ff9d63", "#e0573a", "#9e2f1c")),
-        flat('<path d="M13.4 6.1c-1.5 2.8-1.9 6.6-1 9.9" fill="none" stroke="#b33d22" stroke-width=".9" '
-             'stroke-linecap="round" opacity=".7"/>'),
-        layer("M13 6.1c.1-2.5 2.1-4.6 5.6-4.4-.6 3-2.9 4.6-5.6 4.4z", GREEN, gloss=False, rim=0.8),
-    ],
     "add": [
         layer("M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z", GREEN),
         flat('<path d="M10.1 5.8h3.8v4.3h4.3v3.8h-4.3v4.3h-3.8v-4.3H5.8v-3.8h4.3z" fill="url(#plus)" '

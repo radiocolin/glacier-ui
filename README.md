@@ -173,6 +173,14 @@ Each `<img>` is one app (animated WebP or GIF play as they are). It holds still
 while hovered or focused, and ‹ › step through by hand. The demo's sample apps
 come from `tools/build-pixel-samples.py`.
 
+## Framework and content
+
+Everything under `src/` is the framework and holds no site content: what a
+widget shows, which apps a window runs, and the icons and files for them come
+from the page that uses it, as markup, a JSON file or script. `demo/` is the
+gallery's own content (its sample apps, the StoneFruit faces and icon) and
+is not needed by a site.
+
 ## Apps
 
 A window is an app: give a desktop icon `data-gl-launch="#window-id"` and
@@ -202,8 +210,13 @@ PebbleKit JS (its weather and so on fetch for real).
 </div>
 ```
 
+- Or keep the list with your content: `data-gl-src="faces.json"` (a list of
+  `{ "name", "href" }`, hrefs relative to the file), or
+  `mountPebbleApp(el, { apps, location, … })` from script.
 - `data-gl-location`: what apps get for the location; visitors can switch to
   their own. `data-gl-skin`: `pt2-br`, `pt2-bg`, `pt2-sb` or `pt2-sg`.
+  `data-gl-heading` and `data-gl-location-button` set the two labels (an
+  empty button label removes the button).
 - PebbleOS (about 5 MB) loads when the app is first shown and stops when it's
   closed. Configuration pages aren't supported.
 - For a page of your own, `PebbleWatch` in `pebble.js` is the engine on its

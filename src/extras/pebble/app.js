@@ -20,9 +20,13 @@ import { initListviews } from '../../js/listview.js';
  *
  * - Each link is a .pbw (watchface or app), named by its text; the first one
  *   starts. Selecting one installs and runs it.
+ * - Or data-gl-src: a JSON list of { name, href } (see mountPebbleApp() to
+ *   pass the list from script instead).
  * - data-gl-location: latitude,longitude reported to apps (weather, sky,
- *   tides). The visitor can switch to their own with "Use my location".
+ *   tides). The visitor can switch to their own with the location button.
  * - data-gl-label: the device's accessible name (default "Watch").
+ * - data-gl-heading: the list's heading (default "Watchface").
+ * - data-gl-location-button: that button's text; empty for no button.
  * - data-gl-skin: the watch's colourway: pt2-br (black and red, default),
  *   pt2-bg (black and grey), pt2-sb (silver and blue), pt2-sg (silver and grey).
  * - PebbleOS boots when the app first comes into view (about 5 MB), and shuts
@@ -55,37 +59,69 @@ const KEYS = {
 
 const built = new WeakSet();
 
+/** Build every [data-gl-app="pebble"] under root from its markup (see above). */
 export function initPebbleApps(root = document) {
   for (const el of root.querySelectorAll('[data-gl-app="pebble"]')) {
     if (built.has(el)) continue;
     built.add(el);
-    build(el);
+    fromMarkup(el);
   }
 }
 
-function build(el) {
-  const apps = [...el.querySelectorAll('a[href]')].map((a) => ({
-    name: a.textContent.trim(),
-    href: a.href,
-  }));
-  const home = (el.dataset.glLocation ?? '').split(',').map(Number);
-  const label = el.dataset.glLabel ?? 'Watch';
+async function fromMarkup(el) {
+  const d = el.dataset;
+  let apps = [...el.querySelectorAll('a[href]')].map((a) => ({ name: a.textContent.trim(), href: a.href }));
+  if (d.glSrc) {
+    // A JSON list from the site: [{ "name": "Solar", "href": "faces/Solar.pbw" }, …],
+    // hrefs relative to the JSON file.
+    const url = new URL(d.glSrc, document.baseURI);
+    const list = await (await fetch(url)).json();
+    apps = list.map((a) => ({ name: a.name, href: new URL(a.href, url).href }));
+  }
+  const loc = (d.glLocation ?? '').split(',').map(Number);
+  mountPebbleApp(el, {
+    apps,
+    location: loc.length === 2 && loc.every(Number.isFinite) ? loc : undefined,
+    label: d.glLabel,
+    skin: d.glSkin,
+    heading: d.glHeading,
+    locationButton: d.glLocationButton === undefined ? undefined : d.glLocationButton || false,
+  });
+}
+
+/**
+ * Build the app into el from data, for a site that keeps its list elsewhere.
+ *   mountPebbleApp(el, {
+ *     apps: [{ name: 'Solar', href: '/faces/Solar.pbw' }, …],
+ *     location: [40.71, -74.01],      // reported to apps
+ *     label: 'Watch',                 // the watch's accessible name
+ *     skin: 'pt2-br',                 // pt2-br, pt2-bg, pt2-sb, pt2-sg
+ *     heading: 'Watchface',           // the list's column heading
+ *     locationButton: 'Use my location', // its text, or false for none
+ *   });
+ */
+export function mountPebbleApp(el, options = {}) {
+  built.add(el);
+  const apps = options.apps ?? [];
+  const label = options.label ?? 'Watch';
+  const heading = options.heading ?? 'Watchface';
+  const locationButton = options.locationButton ?? 'Use my location';
 
   el.textContent = '';
   el.classList.add('gl-pebble');
   el.innerHTML = `
-    <div class="gl-pebble__device" role="group" tabindex="0" aria-label="${esc(label)}. Arrow keys press its buttons."></div>
     <div class="gl-pebble__side">
       <div class="gl-listview-frame">
-        <table class="gl-listview" aria-label="Watchfaces">
-          <thead><tr><th>Watchface</th></tr></thead>
+        <table class="gl-listview" aria-label="${esc(heading)}">
+          <thead><tr><th>${esc(heading)}</th></tr></thead>
           <tbody>${apps
             .map((a, i) => `<tr${i === 0 ? ' aria-selected="true"' : ''}><td>${esc(a.name)}</td></tr>`)
             .join('')}</tbody>
         </table>
       </div>
-      <button class="gl-button" type="button" data-act="location">Use my location</button>
+      ${locationButton ? `<button class="gl-button" type="button" data-act="location">${esc(locationButton)}</button>` : ''}
     </div>
+    <div class="gl-pebble__device" role="group" tabindex="0" aria-label="${esc(label)}. Arrow keys press its buttons."></div>
     <p class="gl-sr-only" aria-live="polite"></p>`;
   initListviews(el);
 
@@ -95,14 +131,16 @@ function build(el) {
 
   let watch = null;
   let current = 0;
-  let location = home.length === 2 && home.every(Number.isFinite) ? home : null;
+  let location = options.location ?? null;
 
   // A whole number of device pixels per watch pixel, keeping the screen
-  // crisp: up to 2 CSS pixels, as big as fits. The artwork is 293 x 432.
+  // crisp: as big as fits the width and the screen's height, up to 1.5 CSS
+  // pixels. The artwork is 293 x 432.
   const fit = () => {
     const dpr = devicePixelRatio || 1;
-    const room = Math.min(el.clientWidth - 16, 600);
-    const px = Math.max(0.5, Math.floor(Math.min(2, room / 293) * dpr) / dpr);
+    const wide = (el.clientWidth - 16) / 293;
+    const tall = (window.innerHeight - 220) / 432;
+    const px = Math.max(0.5, Math.floor(Math.min(1.5, wide, tall) * dpr) / dpr);
     if (device.style.getPropertyValue('--gl-pebble-px') !== `${px}px`) device.style.setProperty('--gl-pebble-px', `${px}px`);
   };
 
@@ -120,7 +158,7 @@ function build(el) {
 
   const start = () => {
     if (watch) return;
-    watch = new PebbleWatch(device, { location: location ?? undefined, title: `${label} screen`, skin: el.dataset.glSkin });
+    watch = new PebbleWatch(device, { location: location ?? undefined, title: `${label} screen`, skin: options.skin });
     watch.addEventListener('appstart', (e) => {
       const info = e.detail.info;
       const name = info?.longName ?? info?.shortName ?? null;
@@ -149,6 +187,7 @@ function build(el) {
     lastWidth = el.clientWidth;
     requestAnimationFrame(fit);
   }).observe(el);
+  addEventListener('resize', () => requestAnimationFrame(fit));
 
   table.addEventListener('gl-select', (e) => run(e.detail.index));
 
@@ -171,7 +210,7 @@ function build(el) {
     held.clear();
   });
 
-  el.querySelector('[data-act="location"]').addEventListener('click', async (e) => {
+  el.querySelector('[data-act="location"]')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
@@ -183,7 +222,7 @@ function build(el) {
         )
       );
       location = pos;
-      btn.textContent = 'Using your location';
+      btn.setAttribute('aria-pressed', 'true');
       stop();
       start();
     } catch {

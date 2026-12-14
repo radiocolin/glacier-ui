@@ -3,7 +3,8 @@
 
 .gl-pebble {
   display: flex;
-  flex-wrap: wrap;
+  /* The list sits left of the watch; when they wrap, the watch goes on top. */
+  flex-wrap: wrap-reverse;
   align-items: center;
   justify-content: center;
   gap: 16px 28px;
@@ -38,8 +39,8 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  flex: 0 1 200px;
-  min-width: 160px;
+  flex: 0 1 180px;
+  min-width: 150px;
 }
 
 .gl-pebble__side .gl-listview-frame {

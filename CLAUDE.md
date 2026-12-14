@@ -29,6 +29,9 @@ keyboard window move/resize or a full window manager unless asked.
   widgets get one Tab stop with arrow-key navigation. Size controls with the
   touch tokens (`--gl-control-height`, `--gl-check-size`, `--gl-row-height`, …),
   never fixed px, so `pointer: coarse` can enlarge them.
+- `src/` is the framework and never holds site content (no StoneFruit, Tidbyt
+  or other site-specific names, files, icons or copy). Content comes from the
+  page as markup, JSON or script; example content lives in `demo/`.
 - Widgets go through the registry in `src/js/widgets.js` (`registerWidget`);
   built-ins use the same public API as site code. Optional kinds live in
   `src/extras/` and load their own CSS, so a site opts in with one import.

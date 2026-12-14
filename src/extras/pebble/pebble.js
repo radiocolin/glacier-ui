@@ -593,8 +593,8 @@ class PebbleKitJS {
           .catch((err) => guard(nack)({ data: { transactionId: 0 }, error: { message: err.message } }));
         return 0;
       },
-      getAccountToken: () => 'glacier-demo-account',
-      getWatchToken: () => 'glacier-demo-watch',
+      getAccountToken: () => 'glacier-account',
+      getWatchToken: () => 'glacier-watch',
       getActiveWatchInfo: () => ({ platform: watch.options.platform ?? 'emery', model: 'pebble_time_2', language: navigator.language, firmware: { major: 4, minor: 48, patch: 2, suffix: '' } }),
       openURL: () => {},
       showSimpleNotificationOnPebble: () => {},
