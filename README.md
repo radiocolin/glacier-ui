@@ -173,6 +173,44 @@ Each `<img>` is one app (animated WebP or GIF play as they are). It holds still
 while hovered or focused, and ‹ › step through by hand. The demo's sample apps
 come from `tools/build-pixel-samples.py`.
 
+## Apps
+
+A window is an app: give a desktop icon `data-gl-launch="#window-id"` and
+double-click (tap on touch screens, Enter on the keyboard) opens it. On a
+phone, opening one closes the others. `openWindow(win)` does the same from
+script.
+
+### Pebble watch app
+
+`src/extras/pebble/` runs real PebbleOS (its WebAssembly build, v4.48.2,
+Emery) in a window and plays the phone's part, so `.pbw` watchfaces and apps
+run as on a watch: buttons, the time zone, AppMessage, and each app's own
+PebbleKit JS (its weather and so on fetch for real).
+
+```html
+<script type="module">
+  import { init } from './glacier-ui/src/glacier.js';
+  import './glacier-ui/src/extras/pebble/app.js';
+  init();
+</script>
+
+<div class="gl-window__body" data-gl-app="pebble" data-gl-location="40.71,-74.01">
+  <ul>
+    <li><a href="faces/Solar.pbw">Solar</a></li>
+    <li><a href="faces/Luna.pbw">Luna</a></li>
+  </ul>
+</div>
+```
+
+- `data-gl-location`: what apps get for the location; visitors can switch to
+  their own. `data-gl-skin`: `pt2-br`, `pt2-bg`, `pt2-sb` or `pt2-sg`.
+- PebbleOS (about 5 MB) loads when the app is first shown and stops when it's
+  closed. Configuration pages aren't supported.
+- For a page of your own, `PebbleWatch` in `pebble.js` is the engine on its
+  own: `install()`, `press()`, `sendAppMessage()`.
+- The firmware is Apache-2.0 (Core Devices); see
+  `src/extras/pebble/firmware/README.md` to update it.
+
 ## Small screens and accessibility
 
 - **Phones (≤640px):** a draggable window fills the screen, its title bar
@@ -214,7 +252,7 @@ src/css/tokens.css  colors, gradients, fonts and color schemes
 src/css/*.css       one file per widget family
 src/css/adaptive.css  narrow screens, reduced motion, forced colors
 src/js/*.js         one module per behaviour (widgets.js holds the registry)
-src/extras/         optional add-ons, imported separately (pixel-display)
+src/extras/         optional add-ons, imported separately (pixel-display, pebble)
 src/icons/*.svg     glossy 24px icons (generated — edit tools/build-icons.py)
 tools/              build-icons.py: renders the icon set; build-pixel-samples.py: demo LED apps
 ```

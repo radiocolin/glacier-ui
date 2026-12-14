@@ -92,3 +92,10 @@ body {
     min-height: 0;
   }
 }
+
+/* StoneFruit app window */
+.stonefruit {
+  width: 560px;
+  max-width: 100%;
+}
+

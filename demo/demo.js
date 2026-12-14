@@ -1,13 +1,14 @@
 import { init } from '../src/glacier.js';
 // An optional widget kind, registered through the public API.
 import '../src/extras/pixel-display.js';
+// The StoneFruit app: PebbleOS running real watchfaces.
+import '../src/extras/pebble/app.js';
 
 init();
 
 const $ = (sel) => document.querySelector(sel);
 const gallery = $('#gallery');
 const status = $('#status');
-const icon = $('#gallery-icon');
 let statusTimer;
 
 function say(text) {
@@ -60,13 +61,4 @@ document.addEventListener('gl-schemechange', (e) => {
   say(`Color scheme: ${name[0].toUpperCase()}${name.slice(1)}`);
 });
 
-// Closing the gallery leaves a desktop icon; double-click (or Enter) reopens it.
-gallery.addEventListener('gl-close', () => {
-  icon.focus();
-});
-const reopen = () => {
-  gallery.hidden = false;
-  gallery.classList.remove('is-shaded');
-};
-icon.addEventListener('dblclick', reopen);
-icon.addEventListener('keydown', (e) => e.key === 'Enter' && reopen());
+// Desktop icons open their windows through data-gl-launch (see window.js).

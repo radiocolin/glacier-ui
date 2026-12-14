@@ -12,7 +12,7 @@
 <body class="gl">
 <main class="gl-desktop" id="desktop">
 
-  <button class="gl-desktop-icon" id="gallery-icon" style="left: 20px; top: 20px">
+  <button class="gl-desktop-icon" id="gallery-icon" data-gl-launch="#gallery" style="left: 20px; top: 20px">
     <img class="gl-icon gl-icon--48" src="src/icons/home.svg" alt="">
     <span>Widget Gallery</span>
   </button>
@@ -20,6 +20,11 @@
   <button class="gl-desktop-icon" data-gl-dashboard-toggle="#dashboard" style="left: 20px; top: 116px">
     <img class="gl-icon gl-icon--48" src="src/icons/dashboard.svg" alt="">
     <span>Dashboard</span>
+  </button>
+
+  <button class="gl-desktop-icon" data-gl-launch="#stonefruit" style="left: 20px; top: 212px">
+    <img class="gl-icon gl-icon--48" src="src/icons/stonefruit.svg" alt="">
+    <span>StoneFruit</span>
   </button>
 
   <section class="gl-window gallery" id="gallery" data-gl-draggable aria-labelledby="gallery-title">
@@ -258,6 +263,39 @@
     </div>
   </section>
 
+  <section class="gl-window stonefruit" id="stonefruit" data-gl-draggable hidden aria-labelledby="stonefruit-title">
+    <header class="gl-titlebar">
+      <img class="gl-titlebar__icon" src="src/icons/stonefruit.svg" alt="">
+      <h1 class="gl-titlebar__title" id="stonefruit-title">StoneFruit</h1>
+      <div class="gl-titlebar__buttons">
+        <button class="gl-titlebar__button" data-gl-window="minimize" aria-label="Shade" title="Shade"></button>
+        <button class="gl-titlebar__button" data-gl-window="maximize" aria-label="Maximize" title="Maximize"></button>
+        <button class="gl-titlebar__button" data-gl-window="close" aria-label="Close" title="Close"></button>
+      </div>
+    </header>
+    <div class="gl-window__body">
+      <div data-gl-app="pebble" data-gl-location="40.7128,-74.0060" data-gl-label="Pebble running StoneFruit watchfaces">
+        <ul>
+          <li><a href="demo/stonefruit/Solar.pbw">Solar</a></li>
+          <li><a href="demo/stonefruit/Luna.pbw">Luna</a></li>
+          <li><a href="demo/stonefruit/Orrery.pbw">Orrery</a></li>
+          <li><a href="demo/stonefruit/Planisphere.pbw">Planisphere</a></li>
+          <li><a href="demo/stonefruit/Forecast.pbw">Forecast</a></li>
+          <li><a href="demo/stonefruit/Gale.pbw">Gale</a></li>
+          <li><a href="demo/stonefruit/Almanac.pbw">Almanac</a></li>
+          <li><a href="demo/stonefruit/Revolution.pbw">Révolution</a></li>
+          <li><a href="demo/stonefruit/Chronometrics.pbw">Chronometrics</a></li>
+          <li><a href="demo/stonefruit/Eclipse.pbw">Eclipse</a></li>
+          <li><a href="demo/stonefruit/Lido.pbw">Lido</a></li>
+          <li><a href="demo/stonefruit/Poe.pbw">Poe</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="gl-statusbar">
+      <span class="gl-sizegrip" aria-hidden="true"></span>
+    </div>
+  </section>
+
   <div class="gl-dashboard" id="dashboard" hidden aria-label="Dashboard">
     <section data-gl-widget="clock"></section>
     <section data-gl-widget="calendar"></section>
@@ -267,9 +305,9 @@ Finish the widget toolkit ✓</section>
     <section data-gl-widget="tip"></section>
     <section data-gl-widget="monitor"></section>
     <section data-gl-widget="pixels" data-gl-title="Pixel display" data-gl-interval="6">
-      <img src="demo/pixel-apps/weather.webp" alt="Weather" data-gl-caption="Sunny, with a chance of pixels">
-      <img src="demo/pixel-apps/marquee.webp" alt="Marquee" data-gl-caption="Scrolling text">
-      <img src="demo/pixel-apps/snowfall.webp" alt="Snowfall" data-gl-caption="A quiet night in the mountains">
+      <img src="demo/pixel-apps/weather.webp" alt="Weather">
+      <img src="demo/pixel-apps/marquee.webp" alt="Marquee">
+      <img src="demo/pixel-apps/snowfall.webp" alt="Snowfall">
     </section>
   </div>
 </main>

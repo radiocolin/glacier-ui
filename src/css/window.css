@@ -39,6 +39,8 @@ body:has(> .gl-desktop) {
 }
 
 .gl-desktop > .gl-window {
+  /* Every window shares the desktop's one cell, centred, and overlaps. */
+  grid-area: 1 / 1;
   max-width: 100%;
   max-height: 100%;
 }

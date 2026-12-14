@@ -13,6 +13,49 @@ export function focusWindow(win) {
   win.style.zIndex = String(++zTop);
 }
 
+/**
+ * Open a window: show it, unroll it and bring it to the front. On a phone,
+ * where a window is the whole screen, the others are closed first.
+ */
+export function openWindow(win) {
+  if (narrow.matches)
+    for (const w of document.querySelectorAll('.gl-window[data-gl-draggable]'))
+      if (w !== win && !w.hidden && emit(w, 'gl-close', {}, true)) w.hidden = true;
+  win.hidden = false;
+  win.classList.remove('is-shaded');
+  if (win.hasAttribute('data-gl-draggable')) focusWindow(win);
+  emit(win, 'gl-window', { action: 'open' });
+}
+
+/**
+ * Desktop icons as launchers: <button class="gl-desktop-icon"
+ * data-gl-launch="#window-id">. Double-click or Enter opens the window (a
+ * single tap on touch screens); closing it puts focus back on its icon.
+ */
+export function initLaunchers(root = document) {
+  for (const icon of root.querySelectorAll('[data-gl-launch]')) {
+    if (!once(icon, 'launch')) continue;
+    const target = () => document.querySelector(icon.dataset.glLaunch);
+    const launch = () => {
+      const win = target();
+      if (win) openWindow(win);
+    };
+    icon.addEventListener('dblclick', launch);
+    icon.addEventListener('click', () => coarse.matches && launch());
+    icon.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        launch();
+      }
+    });
+    target()?.addEventListener('gl-close', (e) => {
+      if (!e.defaultPrevented) queueMicrotask(() => target().hidden && icon.focus({ preventScroll: true }));
+    });
+  }
+}
+
+const coarse = matchMedia('(pointer: coarse)');
+
 /** Take a window out of normal flow so it can be moved and resized freely. */
 export function float(win) {
   if (win.dataset.glFloating) return;
@@ -21,6 +64,8 @@ export function float(win) {
   const p = parent.getBoundingClientRect();
   Object.assign(win.style, {
     position: 'absolute',
+    // Out of the desktop's grid cell, so left/top measure from the desktop.
+    gridArea: 'auto',
     left: `${r.left - p.left + parent.scrollLeft}px`,
     top: `${r.top - p.top + parent.scrollTop}px`,
     width: `${r.width}px`,

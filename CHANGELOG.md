@@ -14,6 +14,10 @@
   the markup.
 - Optional `src/extras/pixel-display.js`: an LED-matrix widget that rotates
   through 64x32 renders, for showcasing Tidbyt apps.
+- Apps: desktop icons launch windows with `data-gl-launch`; `openWindow()`.
+- Optional `src/extras/pebble/`: PebbleOS (WebAssembly) running real `.pbw`
+  watchfaces in a window, with the page as the phone (buttons, time zone,
+  AppMessage, PebbleKit JS). The demo's StoneFruit app runs its watchfaces.
 - The desktop is fixed to the viewport and never scrolls; windows can't be
   dragged or resized off it.
 - Bigger, bolder minimize/maximize/close glyphs in title bars.

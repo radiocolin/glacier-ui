@@ -392,6 +392,32 @@ for (const [ename, engine] of Object.entries(engines)) {
       await page.evaluate(() => localStorage.clear());
     }
 
+    // StoneFruit app: PebbleOS boots in the page and runs real watchfaces.
+    {
+      await page.reload({ waitUntil: 'networkidle' });
+      if (phone) await page.locator('#gallery > .gl-titlebar [data-gl-window=close]').tap();
+      const icon = page.locator('.gl-desktop-icon[data-gl-launch="#stonefruit"]');
+      if (phone) await icon.tap();
+      else await icon.dblclick();
+      // The app announces the running app's name (empty for PebbleOS's own screens).
+      const status = page.locator('.gl-pebble [aria-live]');
+      const waitFor = (re, ms = 40000) =>
+        page.waitForFunction((src) => new RegExp(src).test(document.querySelector('.gl-pebble [aria-live]')?.textContent), re.source, { timeout: ms })
+          .then(() => true)
+          .catch(async () => `status "${await status.textContent()}"`);
+      await check(page, where, 'pebble: boots and runs Solar', () => waitFor(/^Solar$/));
+      await page.locator('#stonefruit tbody tr', { hasText: 'Luna' }).click();
+      await check(page, where, 'pebble: switches to Luna', () => waitFor(/^Luna$/, 20000));
+      await page.locator('.gl-pebble__device').focus();
+      await page.keyboard.press('ArrowRight');
+      await check(page, where, 'pebble: Select opens the menu', () => waitFor(/^$/, 10000));
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: `${OUT}/${ename}-${cname}-7-stonefruit.png` });
+      await check(page, where, 'pebble: page still', () =>
+        page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 || 'page scrolls')
+      );
+    }
+
     // axe accessibility (WCAG 2.1 A/AA)
     await page.reload({ waitUntil: 'networkidle' });
     await page.addScriptTag({ content: axeSrc });
