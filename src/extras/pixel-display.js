@@ -19,6 +19,8 @@ import { registerWidget } from '../js/widgets.js';
  *   </section>
  *
  * - Each <img> is one app; its alt text names it. Animated WebP/GIF play as is.
+ *   Wrap one in <a href> (or give it data-gl-href) to link the app's page:
+ *   its name becomes the link, and a click on the screen follows it.
  * - data-gl-interval: seconds per app (default 10; 0 = only by hand).
  * - data-gl-matrix: the panel size, "64x32" by default, used for the LED dots.
  * - Rotation pauses while the widget can't be seen and when the pointer or
@@ -40,6 +42,8 @@ registerWidget('pixels', {
     const holder = document.createElement('div');
     holder.innerHTML = source;
     const apps = [...holder.querySelectorAll('img')];
+    // An app's page: the link around its image, or data-gl-href.
+    const hrefs = apps.map((img) => img.closest('a[href]')?.href ?? img.dataset.glHref ?? '');
     const [cols, rows] = (ctx.data.glMatrix ?? '64x32').split('x').map(Number);
     const interval = Number(ctx.data.glInterval ?? 10);
 
@@ -60,7 +64,7 @@ registerWidget('pixels', {
     foot.innerHTML = `
       <button class="gl-widget__button" type="button" data-step="-1" aria-label="Previous app">‹</button>
       <div class="gl-pixels__info" aria-live="polite">
-        <b class="gl-pixels__name"></b><span class="gl-pixels__caption"></span>
+        <a class="gl-pixels__name"></a><span class="gl-pixels__caption"></span>
       </div>
       <button class="gl-widget__button" type="button" data-step="1" aria-label="Next app">›</button>`;
     el.append(screen, foot);
@@ -89,6 +93,9 @@ registerWidget('pixels', {
       apps.forEach((img, k) => (img.hidden = k !== i));
       const app = apps[i];
       name.textContent = app?.alt || `App ${i + 1}`;
+      if (hrefs[i]) name.href = hrefs[i];
+      else name.removeAttribute('href');
+      screen.classList.toggle('is-link', !!hrefs[i]);
       caption.textContent = app?.dataset.glCaption ?? (apps.length > 1 ? `${i + 1} of ${apps.length}` : '');
       screen.setAttribute('role', 'img');
       screen.setAttribute('aria-label', app?.alt || 'Pixel display');
@@ -99,6 +106,11 @@ registerWidget('pixels', {
       i = (i + n + apps.length) % apps.length;
       show();
     };
+
+    // The screen is a big target for the app's page; its name is the link.
+    screen.addEventListener('click', () => {
+      if (hrefs[i]) name.click();
+    });
 
     foot.addEventListener('click', (e) => {
       const n = e.target.closest('[data-step]')?.dataset.step;

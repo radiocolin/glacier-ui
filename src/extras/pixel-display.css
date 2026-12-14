@@ -69,11 +69,22 @@
   line-height: 1.25;
 }
 
+.gl-pixels__screen.is-link {
+  cursor: pointer;
+}
+
 .gl-pixels__name {
   display: block;
+  font-weight: bold;
+  color: inherit;
+  text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+a.gl-pixels__name[href]:hover {
+  text-decoration: underline;
 }
 
 .gl-pixels__caption {
