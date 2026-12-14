@@ -16,6 +16,11 @@ goal is a full desktop shell with a panel, a taskbar and multiple windows.
 
 ## Try it
 
+**Live demo:** <https://radiocolin.github.io/glacier-ui/>. It's redeployed from
+`main` on every push by `.github/workflows/pages.yml`.
+
+To run it locally:
+
 ```bash
 npm run dev     # or: python3 -m http.server 8417
 ```

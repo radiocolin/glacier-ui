@@ -9,6 +9,7 @@
 - Bigger, bolder minimize/maximize/close glyphs in title bars.
 - Fix: dragging a window or widget no longer jumps when the page scrolls.
 - `npm run check` covers the widgets and a wide-desktop size.
+- Live demo on GitHub Pages, deployed from `main`.
 
 ## v0.1.0 — 2026-12-14
 
