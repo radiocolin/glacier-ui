@@ -13,9 +13,10 @@ import { initListviews } from './js/listview.js';
 import { initSliders, initToggles } from './js/controls.js';
 import { initWindows, focusWindow } from './js/window.js';
 import { initWidgets, tips } from './js/widgets.js';
+import { initDashboards, openDashboard, closeDashboard } from './js/dashboard.js';
 import { initSchemes, setScheme, getScheme, schemes } from './js/scheme.js';
 
-export { focusWindow, setScheme, getScheme, schemes, tips };
+export { focusWindow, setScheme, getScheme, schemes, tips, openDashboard, closeDashboard };
 
 export function init(root = document) {
   initSchemes(root);
@@ -26,4 +27,5 @@ export function init(root = document) {
   initToggles(root);
   initWindows(root);
   initWidgets(root);
+  initDashboards(root);
 }

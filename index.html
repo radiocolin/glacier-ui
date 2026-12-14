@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Widget Gallery — Glacier UI</title>
-  <meta name="claude:search" content="A widget gallery for a retro mid-2000s desktop toolkit in the style of classic KDE. A draggable glossy blue window shows buttons, check boxes, tabs, a list view, text fields, sliders, a progress bar, menus and a toolbar. Color schemes switch between blue, graphite, green and orange. Desktop widgets include an analog clock, calendar, sticky note, tip of the day and a system monitor.">
+  <meta name="claude:search" content="A widget gallery for a retro mid-2000s desktop toolkit in the style of classic KDE. A draggable glossy blue window shows buttons, check boxes, tabs, a list view, text fields, sliders, a progress bar, menus and a toolbar. Color schemes switch between blue, graphite, green and orange. A Dashboard layer of widgets includes an analog clock, calendar, sticky note, tip of the day and a system monitor.">
   <link rel="icon" href="src/icons/home.svg">
   <link rel="stylesheet" href="src/glacier.css">
   <link rel="stylesheet" href="demo/demo.css">
@@ -15,6 +15,11 @@
   <button class="gl-desktop-icon" id="gallery-icon" style="left: 20px; top: 20px">
     <img class="gl-icon gl-icon--48" src="src/icons/home.svg" alt="">
     <span>Widget Gallery</span>
+  </button>
+
+  <button class="gl-desktop-icon" data-gl-dashboard-toggle="#dashboard" style="left: 20px; top: 116px">
+    <img class="gl-icon gl-icon--48" src="src/icons/dashboard.svg" alt="">
+    <span>Dashboard</span>
   </button>
 
   <section class="gl-window gallery" id="gallery" data-gl-draggable aria-labelledby="gallery-title">
@@ -57,6 +62,7 @@
           <button class="gl-menu__item" role="menuitem" data-action="tab:1"><span>Appearance</span></button>
           <button class="gl-menu__item" role="menuitem" data-action="tab:2"><span>Dialogs</span></button>
           <div class="gl-menu__separator" role="separator"></div>
+          <button class="gl-menu__item" role="menuitem" data-gl-dashboard-toggle="#dashboard"><img src="src/icons/dashboard.svg" alt=""><span>Dashboard</span></button>
           <button class="gl-menu__item" role="menuitem" data-action="reset"><img src="src/icons/reset.svg" alt=""><span>Reset Layout</span></button>
         </div>
       </div>
@@ -252,15 +258,15 @@
     </div>
   </section>
 
-  <aside class="gl-widgets" aria-label="Desktop widgets">
-    <section data-gl-widget="clock" data-gl-draggable></section>
-    <section data-gl-widget="calendar" data-gl-draggable></section>
-    <section data-gl-widget="note" data-gl-note-id="gallery" data-gl-draggable>Buy milk
+  <div class="gl-dashboard" id="dashboard" hidden aria-label="Dashboard">
+    <section data-gl-widget="clock"></section>
+    <section data-gl-widget="calendar"></section>
+    <section data-gl-widget="note" data-gl-note-id="gallery">Buy milk
 Water the ficus
 Finish the widget toolkit ✓</section>
-    <section data-gl-widget="tip" data-gl-draggable></section>
-    <section data-gl-widget="monitor" data-gl-draggable></section>
-  </aside>
+    <section data-gl-widget="tip"></section>
+    <section data-gl-widget="monitor"></section>
+  </div>
 </main>
 
 <script type="module" src="demo/demo.js"></script>

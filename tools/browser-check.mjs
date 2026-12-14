@@ -62,9 +62,18 @@ for (const [ename, engine] of Object.entries(engines)) {
     const phone = cname === 'phone';
     const wide = cname === 'wide';
 
-    await page.screenshot({ path: `${OUT}/${ename}-${cname}-1-widgets.png`, fullPage: phone });
+    await page.screenshot({ path: `${OUT}/${ename}-${cname}-1-widgets.png`, fullPage: false });
 
-    // Layout
+    // Layout: the page itself must never scroll, in either direction.
+    await check(page, where, 'page never scrolls', () =>
+      page.evaluate(() => {
+        const d = document.documentElement;
+        scrollTo(0, 10000);
+        const y = scrollY;
+        scrollTo(0, 0);
+        return (d.scrollHeight <= innerHeight + 1 && y === 0) || `scrollHeight ${d.scrollHeight} > ${innerHeight}, scrollY ${y}`;
+      })
+    );
     await check(page, where, 'horizontal overflow', () =>
       page.evaluate(() => {
         const d = document.documentElement;
@@ -233,9 +242,22 @@ for (const [ename, engine] of Object.entries(engines)) {
       await page.locator('#gallery-icon').dblclick();
     }
 
-    // Desktop widgets
+    // Dashboard: summoned over the desktop, never affects layout
+    const openDash = async () => {
+      const icon = page.locator('.gl-desktop-icon[data-gl-dashboard-toggle]');
+      if (await icon.isVisible()) await icon.click();
+      else {
+        await page.locator('.gl-menubar__button', { hasText: 'View' }).click();
+        await page.locator('.gl-menu__item', { hasText: 'Dashboard' }).click();
+      }
+      await page.waitForTimeout(500);
+    };
     await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForTimeout(2500);
+    await check(page, where, 'dashboard starts hidden', () =>
+      page.evaluate(() => document.querySelector('#dashboard').hidden || 'visible on load')
+    );
+    await openDash();
+    await page.waitForTimeout(2000);
     await check(page, where, 'widgets render', () =>
       page.evaluate(() => {
         const q = (s) => document.querySelector(s);
@@ -245,12 +267,27 @@ for (const [ename, engine] of Object.entries(engines)) {
         if (!q('.gl-calendar__grid [aria-current=date]')) errs.push('calendar has no today');
         if (!q('.gl-tip__text')?.textContent) errs.push('tip empty');
         if (!/\d+ fps/.test(q('[data-k=fps]')?.textContent)) errs.push(`monitor fps "${q('[data-k=fps]')?.textContent}"`);
-        if (!q('.gl-monitor__trace')?.getAttribute('d')) errs.push('monitor trace not drawn');
         for (const w of document.querySelectorAll('[data-gl-widget]'))
           if (!w.querySelector(':scope > .gl-widget__close')) errs.push(`${w.dataset.glWidget} has no close`);
         return errs.length ? errs.join('; ') : true;
       })
     );
+    await check(page, where, 'widgets on screen, page still', () =>
+      page.evaluate(() => {
+        const d = document.querySelector('#dashboard');
+        const stacked = d.classList.contains('is-stacked');
+        const errs = [];
+        if (document.documentElement.scrollHeight > innerHeight + 1) errs.push('page grew');
+        if (!stacked)
+          for (const w of d.querySelectorAll('.gl-widget:not([hidden])')) {
+            const r = w.getBoundingClientRect();
+            if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)
+              errs.push(`${w.dataset.glWidget} off screen`);
+          }
+        return errs.length ? errs.join('; ') : true;
+      })
+    );
+    await page.screenshot({ path: `${OUT}/${ename}-${cname}-6-dashboard.png` });
     {
       const month0 = await page.locator('.gl-calendar__month').textContent();
       await page.locator('[data-gl-widget=calendar] [data-step="1"]').click();
@@ -260,28 +297,66 @@ for (const [ename, engine] of Object.entries(engines)) {
       await page.locator('[data-gl-widget=tip] .gl-widget__button').click();
       await check(page, where, 'next tip', async () => ((await page.locator('.gl-tip__text').textContent()) !== tip0 ? true : 'unchanged'));
       await page.locator('.gl-note__text').fill('remember me');
-      await page.reload({ waitUntil: 'networkidle' });
-      await check(page, where, 'note persists', async () => ((await page.locator('.gl-note__text').inputValue()) === 'remember me' || 'lost'));
+
       if (!phone) {
+        // Dragging far past the corner leaves the widget on screen.
         const w = page.locator('[data-gl-widget=tip]');
-        await w.scrollIntoViewIfNeeded();
         const b0 = await w.boundingBox();
         await page.mouse.move(b0.x + 30, b0.y + 12);
         await page.mouse.down();
         await page.mouse.move(b0.x - 70, b0.y + 52, { steps: 5 });
-        await page.mouse.up();
         const b1 = await w.boundingBox();
         await check(page, where, 'drag moves widget', () =>
           Math.abs(b1.x - (b0.x - 100)) < 3 && Math.abs(b1.y - (b0.y + 40)) < 3 ? true : `moved ${b1.x - b0.x},${b1.y - b0.y}`
         );
+        await page.mouse.move(5000, 5000, { steps: 5 });
+        await page.mouse.up();
+        const vp = page.viewportSize();
+        const b2 = await w.boundingBox();
+        await check(page, where, 'widget stays on screen', () =>
+          b2.x + b2.width <= vp.width + 1 && b2.y + b2.height <= vp.height + 1 ? true : `at ${b2.x},${b2.y}`
+        );
       }
+
+      // Widget bar: hide and show a widget.
+      await page.locator('.gl-dashboard__add').click();
+      const item = page.locator('.gl-dashboard__item', { hasText: 'System monitor' });
+      await item.click();
+      await check(page, where, 'widget bar hides widget', () =>
+        page.evaluate(() => document.querySelector('[data-gl-widget=monitor]').hidden || 'still visible')
+      );
+      await item.click();
       await page.locator('[data-gl-widget=monitor]').hover().catch(() => {});
       await page.locator('[data-gl-widget=monitor] .gl-widget__close').click();
       await check(page, where, 'widget close', () => page.evaluate(() => document.querySelector('[data-gl-widget=monitor]').hidden || 'still visible'));
-      await page.evaluate(() => localStorage.clear());
+
+      // Escape closes the bar, then the dashboard; focus returns to the opener.
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      await check(page, where, 'escape closes dashboard', () =>
+        page.evaluate(() => {
+          const d = document.querySelector('#dashboard');
+          if (!d.hidden) return 'still open';
+          if ([...document.body.children].some((e) => e.inert)) return 'page left inert';
+          return document.activeElement?.matches('[data-gl-dashboard-toggle], .gl-menubar__button') || `focus on ${document.activeElement?.className}`;
+        })
+      );
+
+      // Settings persist across a reload.
       await page.reload({ waitUntil: 'networkidle' });
-      await page.waitForTimeout(2500);
-      await page.screenshot({ path: `${OUT}/${ename}-${cname}-6-widgets.png`, fullPage: true });
+      await openDash();
+      await check(page, where, 'note persists', async () => ((await page.locator('.gl-note__text').inputValue()) === 'remember me' || 'lost'));
+      await check(page, where, 'closed widget stays closed', () =>
+        page.evaluate(() => document.querySelector('[data-gl-widget=monitor]').hidden || 'came back')
+      );
+      // A click on the empty backdrop dismisses it.
+      await page.mouse.click(6, page.viewportSize().height / 2);
+      await page.waitForTimeout(400);
+      await check(page, where, 'backdrop click closes', () =>
+        page.evaluate(() => document.querySelector('#dashboard').hidden || 'still open')
+      );
+      await page.evaluate(() => localStorage.clear());
     }
 
     // axe accessibility (WCAG 2.1 A/AA)

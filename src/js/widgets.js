@@ -1,19 +1,17 @@
 import { once, emit } from './util.js';
-import { float, drag, narrow } from './window.js';
 
 /**
- * Desktop widgets.
+ * Desktop widgets. They normally live on a Dashboard (see dashboard.js):
  *
- *   <div class="gl-widgets">
- *     <section class="gl-widget" data-gl-widget="clock" data-gl-draggable></section>
- *     <section class="gl-widget" data-gl-widget="calendar" data-gl-draggable></section>
- *     <section class="gl-widget" data-gl-widget="note" data-gl-note-id="home">Default text</section>
- *     <section class="gl-widget" data-gl-widget="tip"></section>
- *     <section class="gl-widget" data-gl-widget="monitor"></section>
+ *   <div class="gl-dashboard" id="dashboard" hidden>
+ *     <section data-gl-widget="clock"></section>
+ *     <section data-gl-widget="calendar"></section>
+ *     <section data-gl-widget="note" data-gl-note-id="home">Default text</section>
+ *     <section data-gl-widget="tip"></section>
+ *     <section data-gl-widget="monitor"></section>
  *   </div>
  *
  * Every widget gets a remove button (emits a cancelable `gl-widget-close`).
- * data-gl-draggable lets it be dragged anywhere on the desktop (not on phones).
  * Optional data-gl-title overrides the widget's heading.
  */
 
@@ -47,23 +45,6 @@ function chrome(el, label) {
   });
   el.prepend(close);
 
-  if (!el.hasAttribute('data-gl-draggable')) return;
-  el.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || narrow.matches) return;
-    if (e.target.closest('button, input, textarea, select, a, [contenteditable]')) return;
-    float(el);
-    el.classList.add('is-dragging');
-    const x0 = el.offsetLeft;
-    const y0 = el.offsetTop;
-    drag(
-      e,
-      (dx, dy) => {
-        el.style.left = `${x0 + dx}px`;
-        el.style.top = `${Math.max(0, y0 + dy)}px`;
-      },
-      () => el.classList.remove('is-dragging')
-    );
-  });
 }
 
 function heading(el, text) {

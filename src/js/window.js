@@ -29,9 +29,8 @@ export function float(win) {
   win.dataset.glFloating = '1';
 }
 
-export function drag(e, onMove, onEnd) {
+export function drag(e, onMove, onEnd, el = e.currentTarget) {
   e.preventDefault();
-  const el = e.currentTarget;
   el.setPointerCapture(e.pointerId);
   // Page coordinates, so the item stays under the pointer even if lifting it
   // out of the layout changes the page height and the scroll position jumps.
@@ -91,9 +90,14 @@ export function initWindows(root = document) {
       float(win);
       const x0 = win.offsetLeft;
       const y0 = win.offsetTop;
+      const area = win.offsetParent ?? document.documentElement;
       drag(e, (dx, dy) => {
-        win.style.left = `${x0 + dx}px`;
-        win.style.top = `${Math.max(0, y0 + dy)}px`;
+        // Keep at least 96px of the window and the whole title bar on the desktop.
+        const keep = 96;
+        const x = Math.min(Math.max(x0 + dx, keep - win.offsetWidth), area.clientWidth - keep);
+        const y = Math.min(Math.max(y0 + dy, 0), area.clientHeight - bar.offsetHeight);
+        win.style.left = `${x}px`;
+        win.style.top = `${y}px`;
       });
     });
 
@@ -103,9 +107,10 @@ export function initWindows(root = document) {
       float(win);
       const w0 = win.offsetWidth;
       const h0 = win.offsetHeight;
+      const area = win.offsetParent ?? document.documentElement;
       drag(e, (dx, dy) => {
-        win.style.width = `${Math.max(360, w0 + dx)}px`;
-        win.style.height = `${Math.max(200, h0 + dy)}px`;
+        win.style.width = `${Math.min(Math.max(360, w0 + dx), area.clientWidth - win.offsetLeft)}px`;
+        win.style.height = `${Math.min(Math.max(200, h0 + dy), area.clientHeight - win.offsetTop)}px`;
       });
     });
   }

@@ -95,7 +95,7 @@ submodules on its own.
 | Slider | `input[type=range].gl-slider` | `data-gl-output` / `data-gl-format` keep a label in sync |
 | Progress bar | `progress.gl-progress` | native |
 | List view | `.gl-listview-frame > table.gl-listview` | single selection, arrow keys; emits `gl-select`, `gl-activate` |
-| Desktop widgets | `.gl-widgets` › `section[data-gl-widget=clock\|calendar\|note\|tip\|monitor]` | rendered by JS; `data-gl-draggable` to move; close emits `gl-widget-close`; notes save to `localStorage` (`data-gl-note-id`) |
+| Dashboard + widgets | `div.gl-dashboard#id[hidden]` › `section[data-gl-widget=clock\|calendar\|note\|tip\|monitor]`; any `[data-gl-dashboard-toggle="#id"]` opens it | a full-screen layer over the desktop (Tiger-style): Done, Escape or a backdrop click closes it; widgets drag but stay on screen; "+" opens a widget bar; positions, hidden widgets and notes persist; stacks in a scrolling column on phones |
 | Layout helpers | `.gl-form`, `.gl-grid`, `.gl-stack`, `.gl-row`, `.gl-meter-row`, `.gl-spacer` | — |
 
 Color schemes: `setScheme('graphite')` from `glacier.js`, or any

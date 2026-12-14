@@ -2,10 +2,13 @@
 
 ## Unreleased
 
-- Desktop widgets: analog clock, calendar, sticky note, tip of the day and a
-  KSysGuard-style system monitor (real frame rate and page uptime). Glass
-  cards, draggable, removable; widget column on wide screens, row below the
-  window otherwise, in-flow on phones.
+- Dashboard: a full-screen layer you summon over the desktop (in the spirit
+  of Mac OS X Tiger) holding desktop widgets: analog clock, calendar, sticky
+  note, tip of the day and a KSysGuard-style monitor (real frame rate, page
+  uptime). Widgets drag but never leave the screen; a widget bar shows or hides
+  them; layout, choices and notes persist. Phones get a scrolling column.
+- The desktop is fixed to the viewport and never scrolls; windows can't be
+  dragged or resized off it.
 - Bigger, bolder minimize/maximize/close glyphs in title bars.
 - Fix: dragging a window or widget no longer jumps when the page scrolls.
 - `npm run check` covers the widgets and a wide-desktop size.

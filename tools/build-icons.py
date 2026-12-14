@@ -30,6 +30,8 @@ M = {
     "public_land_e": "M17.9 17.39c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z",
     "bulb_base": "M9 21c0 .5.4 1 1 1h4c.6 0 1-.5 1-1v-1H9v1z",
     "bulb_glass": "M12 2C8.1 2 5 5.1 5 9c0 2.4 1.2 4.5 3 5.7V17c0 .5.4 1 1 1h6c.6 0 1-.5 1-1v-2.3c1.8-1.3 3-3.4 3-5.7 0-3.9-3.1-7-7-7z",
+    "speed_dial": "m20.38 8.57-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44z",
+    "speed_needle": "M10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z",
     "terminal_frame": "M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16c1.1 0 2-.9 2-2V6a2 2 0 0 0-2-2zm0 14H4V8h16v10z",
     "terminal_prompt": "M7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z",
     "terminal_cursor": "M18 17h-6v-2h6v2z",
@@ -115,6 +117,13 @@ ICONS = {
         flat('<path d="M10 17.5v-3.2l-1.6-2.2M14 17.5v-3.2l1.6-2.2" fill="none" stroke="#a86f00" stroke-width=".8" opacity=".8"/>'),
         layer(M["bulb_base"], STEEL),
         flat('<path d="M9 19.4h6" stroke="#59626c" stroke-width=".6"/>'),
+    ],
+    "dashboard": [
+        layer("M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z", ("#5b6b80", "#26313f", "#121820", "#0a0e14"), gloss=False),
+        flat('<g transform="translate(12 12.6) scale(.72) translate(-12 -12)">'
+             f'<path d="{M["speed_dial"]}" fill="#e9eef5"/><path d="{M["speed_needle"]}" fill="#ff5a3c"/></g>'
+             '<circle cx="12" cy="12.6" r=".9" fill="#e9eef5"/>'),
+        flat('<ellipse cx="12" cy="7.2" rx="7.6" ry="4.6" fill="url(#gloss)" opacity=".55"/>'),
     ],
     "warning": [
         flat('<rect x="10.5" y="9.5" width="3" height="9" fill="#222"/>'),

@@ -1,10 +1,19 @@
 /* Window frame, title bar and the desktop it sits on. */
 
+/* The desktop is exactly the viewport and never scrolls; windows that are
+   too tall scroll inside their own body instead. */
+body:has(> .gl-desktop) {
+  margin: 0;
+  overflow: hidden;
+}
+
 .gl-desktop {
   position: relative;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: 48px 24px;
   background:
@@ -27,6 +36,11 @@
 
 .gl-window[hidden] {
   display: none;
+}
+
+.gl-desktop > .gl-window {
+  max-width: 100%;
+  max-height: 100%;
 }
 
 .gl-window.is-maximized {

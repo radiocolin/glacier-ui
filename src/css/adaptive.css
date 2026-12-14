@@ -24,10 +24,11 @@
 }
 
 @media (max-width: 640px) {
-  /* A phone is one window at a time: draggable windows fill the screen. */
+  /* A phone is one window at a time: draggable windows fill the screen, and
+     their body scrolls between a fixed title bar and button row. */
   .gl-desktop {
-    display: block;
     padding: 0;
+    place-items: stretch;
   }
 
   /* Desktop icons only show once no window covers the screen. */
@@ -38,11 +39,9 @@
   .gl-window[data-gl-draggable] {
     position: relative !important;
     inset: auto !important;
-    z-index: 1 !important;
     width: auto !important;
     height: auto !important;
-    min-height: 100vh;
-    min-height: 100dvh;
+    max-height: none;
     margin: 0 !important;
     border-width: 0;
     border-radius: 0;
@@ -52,9 +51,6 @@
   .gl-window[data-gl-draggable] > .gl-titlebar {
     border-radius: 0;
     touch-action: auto;
-    position: sticky;
-    top: 0;
-    z-index: 2;
   }
 
   /* Moving, resizing and maximizing mean nothing when a window is the screen. */
