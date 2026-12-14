@@ -24,6 +24,17 @@ textarea.gl-textfield {
   box-shadow: var(--gl-shadow-sunken), var(--gl-focus-ring);
 }
 
+.gl-textfield::placeholder {
+  color: var(--gl-text-muted);
+  opacity: 1;
+}
+
+/* Mark a field that needs fixing with aria-invalid="true". */
+.gl-textfield[aria-invalid="true"] {
+  border-color: var(--gl-error);
+  box-shadow: var(--gl-shadow-sunken), inset 0 0 0 1px var(--gl-error);
+}
+
 .gl-textfield::selection {
   background: var(--gl-accent);
   color: var(--gl-accent-text);

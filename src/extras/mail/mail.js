@@ -5,8 +5,9 @@
  *   <div class="gl-window__body" data-gl-app="mail"
  *        data-gl-endpoint="https://example.com/contact" data-gl-to="Colin Weir"></div>
  *
- * - A Send button, To (fixed), From (their email address), Subject and the
- *   message. Inside a window with a .gl-statusbar, progress and errors show
+ * - A Send button, To (fixed), From (their email address, checked as they
+ *   leave the field), Subject and the message. data-gl-from-placeholder sets
+ *   the From field's placeholder. Inside a window with a .gl-statusbar, progress and errors show
  *   there. What's typed is kept in this browser until it's sent.
  * - Send POSTs JSON { email, subject, message, website } to the endpoint.
  *   website is a hidden field people leave empty (bots don't). The endpoint
@@ -35,11 +36,15 @@ const LABELS = {
   done: 'Message sent.',
   rate: 'Too many messages. Try again in a minute.',
   challenge: "Couldn't check that you're a person. Try again.",
+  badEmail: 'Enter a valid email address.',
+  empty: 'Write a message before sending.',
   invalid: 'Check your email address and the message.',
   failed: "Couldn't send. Check your connection and try again.",
 };
 
 const DRAFT = 'gl-mail-draft';
+// Same rule as the endpoint should use: something@something.tld, no spaces.
+const EMAIL = /^[^\s@<>",]+@[^\s@<>",.]+(\.[^\s@<>",.]+)+$/;
 const store = {
   get(k, fallback) {
     try {
@@ -91,7 +96,15 @@ function mount(el) {
     return [h('label', { htmlFor: control.id, textContent: L[key] }), control];
   };
   const to = h('span', { className: 'gl-mail__to', textContent: el.dataset.glTo ?? '' });
-  const email = h('input', { className: 'gl-textfield', type: 'email', name: 'email', autocomplete: 'email', required: true, maxLength: 254 });
+  const email = h('input', {
+    className: 'gl-textfield',
+    type: 'email',
+    name: 'email',
+    autocomplete: 'email',
+    required: true,
+    maxLength: 254,
+    placeholder: el.dataset.glFromPlaceholder ?? 'you@example.com',
+  });
   const subject = h('input', { className: 'gl-textfield', name: 'subject', maxLength: 200 });
   const body = h('textarea', { className: 'gl-mail__body', name: 'message', required: true, maxLength: 5000, ariaLabel: 'Message' });
   const trap = h('input', { name: 'website', tabIndex: -1, autocomplete: 'off', className: 'gl-mail__trap', ariaHidden: 'true' });
@@ -123,16 +136,39 @@ function mount(el) {
   const saveDraft = () => store.set(DRAFT, { email: email.value, subject: subject.value, message: body.value });
   form.addEventListener('input', () => {
     saveDraft();
-    if (!busy) say('');
+    if (!busy && !status.classList.contains('is-error')) say('');
+  });
+
+  // From: checked when they leave the field, then as they fix it.
+  const validEmail = () => EMAIL.test(email.value.trim());
+  const markEmail = () => {
+    const bad = email.value.trim() !== '' && !validEmail();
+    email.setAttribute('aria-invalid', String(bad));
+    if (bad) say(L.badEmail, true);
+    else if (status.textContent === L.badEmail) say('');
+    return !bad;
+  };
+  email.addEventListener('blur', markEmail);
+  email.addEventListener('input', () => {
+    if (email.getAttribute('aria-invalid') === 'true') markEmail();
+  });
+  body.addEventListener('input', () => {
+    if (status.textContent === L.empty && body.value.trim()) say('');
   });
 
   let busy = false;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (busy) return;
-    if (!email.checkValidity() || !body.value.trim()) {
-      say(L.invalid, true);
-      (email.checkValidity() ? body : email).focus();
+    if (!validEmail()) {
+      email.setAttribute('aria-invalid', 'true');
+      say(L.badEmail, true);
+      email.focus();
+      return;
+    }
+    if (!body.value.trim()) {
+      say(L.empty, true);
+      body.focus();
       return;
     }
     const message = { email: email.value.trim(), subject: subject.value.trim(), message: body.value.trim(), website: trap.value };
