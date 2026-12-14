@@ -3,6 +3,12 @@
 A 2000s-era KDE-style widget toolkit for the web. The long-term goal is a full
 retro desktop interface for the user's websites, and this repo is its foundation.
 
+## Scope
+The bar is a solid web experience in every browser and on every device:
+desktop, phone, touch, keyboard and screen reader. KDE fidelity is about the
+*look*, not re-creating desktop-environment machinery. Skip features like
+keyboard window move/resize or a full window manager unless asked.
+
 ## Rules
 - No dependencies and no build step. Plain CSS plus vanilla ES modules.
 - Every class is prefixed `gl-`, uses BEM-ish naming (`gl-block__elem--mod`), and

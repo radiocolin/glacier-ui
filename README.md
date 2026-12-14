@@ -112,8 +112,7 @@ python3 tools/build-icons.py
 
 ## Roadmap toward the desktop
 
-- [ ] Window manager: stacking, a taskbar entry for each window, minimizing to the taskbar
-- [ ] Kicker-style panel: K menu, taskbar, system tray and clock
+- [ ] Desktop shell: a Kicker-style panel (K menu, taskbar, clock) as site navigation
 - [ ] Custom combo-box popup (styled list instead of the native one)
 - [ ] Spin box, tree view, splitter, scroll bars, tooltips, context menus
 - [ ] Modal dialogs: message box and file dialog
