@@ -1,4 +1,4 @@
-/* Mail (src/extras/mail/mail.js): a toolbar over folders and a message pane. */
+/* Mail (src/extras/mail/mail.js): a compose window. */
 
 .gl-mail {
   display: flex;
@@ -14,80 +14,15 @@
   border-top: 0;
 }
 
-.gl-mail__main {
-  display: grid;
+/* The message */
+
+.gl-mail__compose {
   flex: 1;
-  grid-template-columns: minmax(130px, 170px) minmax(0, 1fr);
-  min-height: 0;
-}
-
-/* Folders */
-
-.gl-mail__folders {
-  overflow: auto;
-  border-right: 1px solid var(--gl-border);
-  background: var(--gl-base);
-}
-
-.gl-mail__folders ul {
-  margin: 0;
-  padding: 4px 0;
-  list-style: none;
-}
-
-.gl-mail__folder {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 4px 10px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-}
-
-.gl-mail__folder:hover {
-  background: color-mix(in srgb, var(--gl-accent) 12%, transparent);
-}
-
-.gl-mail__folder[aria-current] {
-  background: var(--gl-grad-accent);
-  color: var(--gl-accent-text);
-}
-
-.gl-mail__count {
-  margin-left: auto;
-  color: var(--gl-text-muted);
-}
-
-.gl-mail__folder[aria-current] .gl-mail__count {
-  color: inherit;
-}
-
-.gl-icon--16 {
-  width: 16px;
-  height: 16px;
-}
-
-/* The message being written */
-
-.gl-mail__pane {
-  display: grid;
-  min-height: 0;
-  min-width: 0;
-}
-
-.gl-mail__compose,
-.gl-mail__sentview {
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
-.gl-mail__compose[hidden],
-.gl-mail__sentview[hidden],
 .gl-mail__progress[hidden] {
   display: none;
 }
@@ -139,58 +74,6 @@
   opacity: 0;
 }
 
-/* Sent: the list above a preview */
-
-.gl-mail__list {
-  flex: 0 0 38%;
-  border-width: 0 0 1px;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.gl-mail__list td:last-child,
-.gl-mail__list th:last-child {
-  width: 1%;
-  white-space: nowrap;
-}
-
-.gl-mail__reader {
-  flex: 1;
-  overflow: auto;
-  padding: 12px 14px;
-  background: var(--gl-base);
-  user-select: text;
-}
-
-.gl-mail__subject {
-  margin: 0 0 8px;
-  font-size: 1.15em;
-}
-
-.gl-mail__meta {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 2px 10px;
-  margin: 0 0 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--gl-border-light);
-}
-
-.gl-mail__meta dt {
-  color: var(--gl-text-muted);
-  text-align: right;
-}
-
-.gl-mail__meta dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.gl-mail__text {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 /* Status */
 
 .gl-mail__status.is-error {
@@ -199,20 +82,4 @@
 
 .gl-mail__progress {
   width: 120px;
-}
-
-@media (max-width: 640px) {
-  .gl-mail__main {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .gl-mail__folders ul {
-    display: flex;
-  }
-
-  .gl-mail__folders {
-    border-right: 0;
-    border-bottom: 1px solid var(--gl-border);
-  }
 }

@@ -226,10 +226,10 @@ PebbleKit JS (its weather and so on fetch for real).
 
 ### Mail
 
-`src/extras/mail/` is a small mail client for writing to one person: a
-toolbar (New, Send), Drafts and Sent folders, and a Sent list with a preview.
-It only sends; replies come by ordinary email. Inside a window with a status
-bar, progress and errors show there.
+`src/extras/mail/` is a compose window for writing to one person: Send, To,
+From (their email address), Subject and the message. Replies come by
+ordinary email. Inside a window with a status bar, progress and errors show
+there.
 
 ```html
 <script type="module">
@@ -249,7 +249,7 @@ bar, progress and errors show there.
 - `gl-mail-send` (cancelable) fires first with `{ message, wait(promise) }`,
   to add a CAPTCHA token or anything else (reject the promise with
   `Error('challenge')` if the check fails); `gl-mail-sent` fires after.
-- Sent messages and an unsent draft are kept in the browser.
+- What's typed is kept in the browser until it's sent.
 - Labels: `data-gl-send-label`, `data-gl-sent-label` and so on.
 
 ## Small screens and accessibility
