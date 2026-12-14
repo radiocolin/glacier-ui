@@ -245,7 +245,8 @@ Message and a Sent folder. It only sends; replies come by ordinary email.
   endpoint answers `{ ok: true }` or `{ error }`: `rate`, `challenge`,
   `invalid`, `origin` or `server`.
 - `gl-mail-send` (cancelable) fires first with `{ message, wait(promise) }`,
-  to add a CAPTCHA token or anything else; `gl-mail-sent` fires after.
+  to add a CAPTCHA token or anything else (reject the promise with
+  `Error('challenge')` if the check fails); `gl-mail-sent` fires after.
 - Sent messages and an unsent draft are kept in the browser.
 - Labels: `data-gl-send-label`, `data-gl-sent-label` and so on.
 

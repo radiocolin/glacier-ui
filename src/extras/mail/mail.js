@@ -14,7 +14,8 @@
  *   challenge, invalid, origin, server.
  * - Before sending it emits a cancelable `gl-mail-send` with
  *   { message, wait(promise) }: add fields (a CAPTCHA token, say) to
- *   message, and pass wait() a promise to hold the send until it settles.
+ *   message, and pass wait() a promise to hold the send until it settles;
+ *   reject it with Error('challenge') (or another error name) to say why.
  *   Emits `gl-mail-sent` { message } after a send succeeds.
  * Labels can be changed with data-gl-* attributes (see LABELS).
  */
@@ -230,7 +231,10 @@ function mount(el) {
       });
       const out = await res.json().catch(() => ({}));
       error = res.ok && out.ok ? null : (L[out.error] && out.error) || 'failed';
-    } catch {}
+    } catch (err) {
+      // A wait() promise can reject with Error('challenge') and so on.
+      if (L[err?.message]) error = err.message;
+    }
     clearInterval(tick);
     busy = false;
     send.disabled = false;
