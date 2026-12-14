@@ -35,7 +35,7 @@ if (!document.querySelector(`link[href="${css}"]`)) {
 
 registerWidget('pixels', {
   title: 'Pixel display',
-  width: 292,
+  width: 304,
   render(el, ctx, { source }) {
     const holder = document.createElement('div');
     holder.innerHTML = source;
@@ -47,7 +47,6 @@ registerWidget('pixels', {
     screen.className = 'gl-pixels__screen';
     screen.style.setProperty('--gl-pixels-cols', cols);
     screen.style.setProperty('--gl-pixels-rows', rows);
-    screen.style.aspectRatio = `${cols} / ${rows}`;
     for (const img of apps) {
       img.className = 'gl-pixels__app';
       img.decoding = 'async';
@@ -65,6 +64,21 @@ registerWidget('pixels', {
       </div>
       <button class="gl-widget__button" type="button" data-step="1" aria-label="Next app">›</button>`;
     el.append(screen, foot);
+
+    // A whole number of CSS pixels per LED, so the dot grid and the image's
+    // pixels stay in step (a fractional size drifts as the browser rounds).
+    const fit = () => {
+      const cs = getComputedStyle(el);
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 14;
+      if (room <= 0) return;
+      const dot = Math.max(1, Math.floor(room / cols));
+      screen.style.setProperty('--gl-pixels-dot', `${dot}px`);
+      screen.style.width = `${cols * dot}px`;
+      screen.style.height = `${rows * dot}px`;
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    ctx.signal.addEventListener('abort', () => ro.disconnect());
     if (apps.length < 2) foot.querySelectorAll('button').forEach((b) => (b.hidden = true));
 
     const name = foot.querySelector('.gl-pixels__name');

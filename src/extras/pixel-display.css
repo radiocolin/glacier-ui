@@ -3,8 +3,9 @@
 
 .gl-pixels__screen {
   position: relative;
+  box-sizing: content-box;
   overflow: hidden;
-  margin: 2px 0 8px;
+  margin: 2px auto 8px;
   border: 7px solid #15171b;
   border-radius: 6px;
   background: #000;
@@ -31,7 +32,7 @@
   z-index: 1;
   inset: 0;
   background: radial-gradient(circle, transparent 52%, rgba(0, 0, 0, 0.82) 72%);
-  background-size: calc(100% / var(--gl-pixels-cols, 64)) calc(100% / var(--gl-pixels-rows, 32));
+  background-size: var(--gl-pixels-dot, 4px) var(--gl-pixels-dot, 4px);
   pointer-events: none;
 }
 
