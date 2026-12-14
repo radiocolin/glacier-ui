@@ -226,8 +226,10 @@ PebbleKit JS (its weather and so on fetch for real).
 
 ### Mail
 
-`src/extras/mail/` is a small mail client for writing to one person: New
-Message and a Sent folder. It only sends; replies come by ordinary email.
+`src/extras/mail/` is a small mail client for writing to one person: a
+toolbar (New, Send), Drafts and Sent folders, and a Sent list with a preview.
+It only sends; replies come by ordinary email. Inside a window with a status
+bar, progress and errors show there.
 
 ```html
 <script type="module">
@@ -240,7 +242,7 @@ Message and a Sent folder. It only sends; replies come by ordinary email.
      data-gl-endpoint="https://example.com/contact" data-gl-to="Colin"></div>
 ```
 
-- Send POSTs JSON `{ name, email, subject, message, website }` to
+- Send POSTs JSON `{ email, subject, message, website }` to
   `data-gl-endpoint`; `website` is a hidden field people leave empty. The
   endpoint answers `{ ok: true }` or `{ error }`: `rate`, `challenge`,
   `invalid`, `origin` or `server`.

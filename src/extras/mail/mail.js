@@ -6,38 +6,46 @@
  *   <div class="gl-window__body" data-gl-app="mail"
  *        data-gl-endpoint="https://example.com/contact" data-gl-to="Colin Weir"></div>
  *
- * - Folders: New Message and Sent. What you've sent is kept in this browser
- *   (localStorage), and an unsent message is kept as a draft.
- * - Send POSTs JSON { name, email, subject, message, website } to the
- *   endpoint. website is a hidden field people leave empty (bots don't).
- *   The endpoint answers { ok: true }, or { error } with one of rate,
- *   challenge, invalid, origin, server.
+ * - A toolbar (New, Send), a folder tree (Drafts, Sent) and either the
+ *   message being written or the Sent list with a preview. Inside a window
+ *   with a .gl-statusbar, progress and errors show there.
+ * - The draft and everything sent are kept in this browser (localStorage).
+ * - Send POSTs JSON { email, subject, message, website } to the endpoint.
+ *   website is a hidden field people leave empty (bots don't). The endpoint
+ *   answers { ok: true }, or { error } with one of rate, challenge, invalid,
+ *   origin, server.
  * - Before sending it emits a cancelable `gl-mail-send` with
  *   { message, wait(promise) }: add fields (a CAPTCHA token, say) to
  *   message, and pass wait() a promise to hold the send until it settles;
  *   reject it with Error('challenge') (or another error name) to say why.
  *   Emits `gl-mail-sent` { message } after a send succeeds.
- * Labels can be changed with data-gl-* attributes (see LABELS).
+ * Labels can be changed with data-gl-*-label attributes (see LABELS).
  */
+
+import { initListviews } from '../../js/listview.js';
 
 const css = new URL('./mail.css', import.meta.url).href;
 if (!document.querySelector(`link[href="${css}"]`)) {
   document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: css }));
 }
+const icon = (name) => new URL(`../../icons/${name}.svg`, import.meta.url).href;
 
 const LABELS = {
-  compose: 'New Message',
-  sent: 'Sent',
+  new: 'New',
   send: 'Send',
-  to: 'To',
-  name: 'From',
-  email: 'Email',
-  subject: 'Subject',
+  drafts: 'Drafts',
+  sent: 'Sent',
+  to: 'To:',
+  from: 'From:',
+  subject: 'Subject:',
+  date: 'Date:',
+  subjectColumn: 'Subject',
+  dateColumn: 'Date',
   sending: 'Sending…',
   done: 'Message sent.',
   rate: 'Too many messages. Try again in a minute.',
   challenge: "Couldn't check that you're a person. Try again.",
-  invalid: 'Check the email address and the message.',
+  invalid: 'Check your email address and the message.',
   failed: "Couldn't send. Check your connection and try again.",
 };
 
@@ -74,6 +82,7 @@ const h = (tag, props = {}, ...kids) => {
   n.append(...kids.filter((k) => k != null));
   return n;
 };
+const img = (name, size = '') => h('img', { className: `gl-icon ${size}`, src: icon(name), alt: '' });
 
 function mount(el) {
   const L = { ...LABELS };
@@ -84,112 +93,131 @@ function mount(el) {
   const id = `gl-mail-${++uid}`;
   el.classList.add('gl-mail');
 
+  // Toolbar
+  const newBtn = h('button', { type: 'button', className: 'gl-toolbar__button' }, img('mail'), L.new);
+  const sendBtn = h('button', { type: 'submit', className: 'gl-toolbar__button' }, img('send'), L.send);
+  sendBtn.setAttribute('form', `${id}-form`);
+  const toolbar = h('div', { className: 'gl-toolbar gl-mail__toolbar', role: 'toolbar', ariaLabel: 'Mail' }, newBtn, sendBtn);
+
   // Folders
-  const folders = h('nav', { className: 'gl-mail__folders', ariaLabel: 'Folders' });
-  const composeBtn = h('button', { type: 'button', className: 'gl-mail__folder' }, h('span', { textContent: L.compose }));
-  const sentList = h('ul', { className: 'gl-mail__sent' });
-  const sentHead = h('div', { className: 'gl-mail__folder-head' });
-  folders.append(composeBtn, sentHead, sentList);
+  const folder = (name, label) => {
+    const count = h('span', { className: 'gl-mail__count' });
+    const b = h('button', { type: 'button', className: 'gl-mail__folder' }, img(name, 'gl-icon--16'), h('span', { textContent: label }), count);
+    b.count = count;
+    return b;
+  };
+  const draftsBtn = folder('drafts', L.drafts);
+  const sentBtn = folder('send', L.sent);
+  const folders = h('nav', { className: 'gl-mail__folders', ariaLabel: 'Folders' }, h('ul', {}, h('li', {}, draftsBtn), h('li', {}, sentBtn)));
 
   // Compose
-  const field = (key, props = {}) => {
-    const input = h(props.tag ?? 'input', { className: 'gl-textfield', id: `${id}-${key}`, name: key, ...props });
-    delete input.tag;
-    return [h('label', { htmlFor: input.id, textContent: L[key] }), input];
+  const row = (key, control) => {
+    control.id = `${id}-${key}`;
+    return [h('label', { htmlFor: control.id, textContent: L[key] }), control];
   };
-  const [toLabel, to] = field('to', { readOnly: true, value: el.dataset.glTo ?? '', tabIndex: -1 });
-  const [nameLabel, name] = field('name', { autocomplete: 'name', maxLength: 100 });
-  const [emailLabel, email] = field('email', { type: 'email', autocomplete: 'email', required: true, maxLength: 254 });
-  const [subjectLabel, subject] = field('subject', { maxLength: 200 });
-  const body = h('textarea', { className: 'gl-textfield gl-mail__body', name: 'message', required: true, maxLength: 5000, ariaLabel: 'Message' });
+  const to = h('span', { className: 'gl-mail__to', textContent: el.dataset.glTo ?? '' });
+  const email = h('input', { className: 'gl-textfield', type: 'email', name: 'email', autocomplete: 'email', required: true, maxLength: 254 });
+  const subject = h('input', { className: 'gl-textfield', name: 'subject', maxLength: 200 });
+  const body = h('textarea', { className: 'gl-mail__body', name: 'message', required: true, maxLength: 5000, ariaLabel: 'Message' });
   const trap = h('input', { name: 'website', tabIndex: -1, autocomplete: 'off', className: 'gl-mail__trap', ariaHidden: 'true' });
-  const send = h('button', { type: 'submit', className: 'gl-button gl-button--default gl-mail__send' }, L.send);
-  const status = h('p', { className: 'gl-mail__status', role: 'status' });
-  const progress = h('progress', { className: 'gl-progress gl-mail__progress', max: 100, value: 0, hidden: true });
-
   const form = h(
     'form',
-    { className: 'gl-mail__compose', noValidate: true },
-    h('div', { className: 'gl-mail__toolbar' }, send, progress, status),
-    h('div', { className: 'gl-form gl-mail__head' }, toLabel, to, nameLabel, name, emailLabel, email, subjectLabel, subject),
+    { className: 'gl-mail__compose', id: `${id}-form`, noValidate: true },
+    h('div', { className: 'gl-mail__head' }, h('span', { className: 'gl-mail__label', textContent: L.to }), to, ...row('from', email), ...row('subject', subject)),
     body,
     trap,
   );
 
-  // Reading a sent message
-  const reader = h('article', { className: 'gl-mail__reader', hidden: true, tabIndex: -1 });
+  // Sent: a list above a preview
+  const tbody = h('tbody');
+  const table = h(
+    'table',
+    { className: 'gl-listview' },
+    h('thead', {}, h('tr', {}, h('th', { textContent: L.subjectColumn }), h('th', { textContent: L.dateColumn }))),
+    tbody,
+  );
+  const reader = h('article', { className: 'gl-mail__reader', tabIndex: -1 });
+  const sentView = h('div', { className: 'gl-mail__sentview', hidden: true }, h('div', { className: 'gl-listview-frame gl-mail__list' }, table), reader);
 
-  el.append(folders, h('div', { className: 'gl-mail__pane' }, form, reader));
+  el.append(toolbar, h('div', { className: 'gl-mail__main' }, folders, h('div', { className: 'gl-mail__pane' }, form, sentView)));
+  initListviews(el);
 
-  // Drafts: whatever's typed is kept until it's sent.
+  // Status: in the window's status bar when there is one.
+  const status = h('span', { className: 'gl-statusbar__text gl-mail__status', role: 'status' });
+  const progress = h('progress', { className: 'gl-progress gl-mail__progress', max: 100, value: 0, hidden: true });
+  const bar = el.closest('.gl-window')?.querySelector('.gl-statusbar');
+  if (bar) bar.prepend(status, progress);
+  else el.append(h('div', { className: 'gl-statusbar' }, status, progress));
+  const say = (text, bad = false) => {
+    status.textContent = text;
+    status.classList.toggle('is-error', bad);
+  };
+
+  // The draft: whatever's typed is kept until it's sent.
   const draft = store.get(DRAFT, {});
-  name.value = draft.name ?? '';
   email.value = draft.email ?? '';
   subject.value = draft.subject ?? '';
   body.value = draft.message ?? '';
-  form.addEventListener('input', () =>
-    store.set(DRAFT, { name: name.value, email: email.value, subject: subject.value, message: body.value }),
-  );
+  const saveDraft = () => store.set(DRAFT, { email: email.value, subject: subject.value, message: body.value });
+  form.addEventListener('input', saveDraft);
 
-  const showCompose = () => {
-    reader.hidden = true;
-    form.hidden = false;
-    composeBtn.setAttribute('aria-current', 'page');
-    for (const b of sentList.querySelectorAll('[aria-current]')) b.removeAttribute('aria-current');
+  const open = (which) => {
+    const composing = which === 'drafts';
+    form.hidden = !composing;
+    sentView.hidden = composing;
+    sendBtn.disabled = !composing;
+    draftsBtn.toggleAttribute('aria-current', composing);
+    sentBtn.toggleAttribute('aria-current', !composing);
   };
 
-  const showSent = (m, btn) => {
-    form.hidden = true;
-    composeBtn.removeAttribute('aria-current');
-    for (const b of sentList.querySelectorAll('button')) b.toggleAttribute('aria-current', b === btn);
-    btn?.setAttribute('aria-current', 'page');
-    const when = new Date(m.date);
+  const show = (m) => {
     reader.replaceChildren(
       h('h2', { className: 'gl-mail__subject', textContent: m.subject || '—' }),
       h(
         'dl',
         { className: 'gl-mail__meta' },
+        h('dt', { textContent: L.from }),
+        h('dd', { textContent: m.email }),
         h('dt', { textContent: L.to }),
         h('dd', { textContent: m.to }),
-        h('dt', { textContent: L.name }),
-        h('dd', { textContent: m.name ? `${m.name} <${m.email}>` : m.email }),
-        h('dt', { textContent: 'Date' }),
-        h('dd', { textContent: when.toLocaleString() }),
+        h('dt', { textContent: L.date }),
+        h('dd', { textContent: new Date(m.date).toLocaleString() }),
       ),
       h('div', { className: 'gl-mail__text', textContent: m.message }),
     );
-    reader.hidden = false;
   };
 
+  let sent = [];
   const renderSent = () => {
-    const sent = store.get(SENT, []);
-    sentHead.textContent = sent.length ? `${L.sent} (${sent.length})` : L.sent;
-    sentList.replaceChildren(
-      ...sent
-        .slice()
-        .reverse()
-        .map((m) => {
-          const b = h(
-            'button',
-            { type: 'button', className: 'gl-mail__item' },
-            h('b', { textContent: m.subject || m.message.slice(0, 40) }),
-            h('time', { dateTime: m.date, textContent: new Date(m.date).toLocaleDateString() }),
-          );
-          b.addEventListener('click', () => showSent(m, b));
-          return h('li', {}, b);
-        }),
+    sent = store.get(SENT, []).slice().reverse();
+    sentBtn.count.textContent = sent.length ? `(${sent.length})` : '';
+    tbody.replaceChildren(
+      ...sent.map((m, i) =>
+        h(
+          'tr',
+          { tabIndex: i ? -1 : 0 },
+          h('td', { textContent: m.subject || m.message.slice(0, 60) }),
+          h('td', { textContent: new Date(m.date).toLocaleDateString() }),
+        ),
+      ),
     );
+    for (const [i, r] of [...tbody.rows].entries()) r.setAttribute('aria-selected', String(i === 0));
+    if (sent[0]) show(sent[0]);
+    else reader.replaceChildren();
   };
-
-  composeBtn.addEventListener('click', () => {
-    showCompose();
-    (email.value ? body : name).focus();
+  table.addEventListener('gl-select', (e) => {
+    e.stopPropagation();
+    show(sent[e.detail.index]);
   });
+  table.addEventListener('gl-activate', (e) => e.stopPropagation());
 
-  const say = (text, bad = false) => {
-    status.textContent = text;
-    status.classList.toggle('is-error', bad);
+  const compose = () => {
+    open('drafts');
+    (email.value ? (subject.value ? body : subject) : email).focus();
   };
+  newBtn.addEventListener('click', compose);
+  draftsBtn.addEventListener('click', compose);
+  sentBtn.addEventListener('click', () => open('sent'));
 
   let busy = false;
   form.addEventListener('submit', async (e) => {
@@ -200,23 +228,13 @@ function mount(el) {
       (email.checkValidity() ? body : email).focus();
       return;
     }
-    const message = {
-      name: name.value.trim(),
-      email: email.value.trim(),
-      subject: subject.value.trim(),
-      message: body.value.trim(),
-      website: trap.value,
-    };
+    const message = { email: email.value.trim(), subject: subject.value.trim(), message: body.value.trim(), website: trap.value };
     const waits = [];
-    const ev = new CustomEvent('gl-mail-send', {
-      bubbles: true,
-      cancelable: true,
-      detail: { message, wait: (p) => waits.push(p) },
-    });
+    const ev = new CustomEvent('gl-mail-send', { bubbles: true, cancelable: true, detail: { message, wait: (p) => waits.push(p) } });
     if (!el.dispatchEvent(ev)) return;
 
     busy = true;
-    send.disabled = true;
+    sendBtn.disabled = true;
     progress.hidden = false;
     progress.value = 10;
     say(L.sending);
@@ -232,12 +250,11 @@ function mount(el) {
       const out = await res.json().catch(() => ({}));
       error = res.ok && out.ok ? null : (L[out.error] && out.error) || 'failed';
     } catch (err) {
-      // A wait() promise can reject with Error('challenge') and so on.
       if (L[err?.message]) error = err.message;
     }
     clearInterval(tick);
     busy = false;
-    send.disabled = false;
+    sendBtn.disabled = form.hidden;
 
     if (error) {
       progress.hidden = true;
@@ -245,24 +262,24 @@ function mount(el) {
       return;
     }
     progress.value = 100;
-    const record = { to: to.value, name: message.name, email: message.email, subject: message.subject, message: message.message, date: new Date().toISOString() };
+    const record = { to: to.textContent, email: message.email, subject: message.subject, message: message.message, date: new Date().toISOString() };
     store.set(SENT, [...store.get(SENT, []), record]);
-    // Keep who they are for next time; clear the message itself.
+    // Keep their address for next time; clear the message itself.
     subject.value = '';
     body.value = '';
-    store.set(DRAFT, { name: name.value, email: email.value });
+    saveDraft();
     renderSent();
     setTimeout(() => {
       progress.hidden = true;
       say(L.done);
-      showSent(record, sentList.querySelector('button'));
+      open('sent');
     }, 300);
     el.dispatchEvent(new CustomEvent('gl-mail-sent', { bubbles: true, detail: { message: record } }));
   });
 
   renderSent();
-  showCompose();
-  el.mail = { compose: showCompose };
+  open('drafts');
+  el.mail = { compose };
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => initMail());

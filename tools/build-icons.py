@@ -85,6 +85,15 @@ ICONS = {
              '<path d="M9 16.8h6M9 19h4" stroke="#4a78c2" stroke-width="1" stroke-linecap="round"/>'
              '<circle cx="18" cy="11" r=".9" fill="#46ad22"/>'),
     ],
+    "send": [
+        layer("M2.01 21L23 12 2.01 3 2 10l15 2-15 2z", BLUE),
+    ],
+    "drafts": [
+        flat('<path d="M5 2.5h10l4 4V21.5H5z" fill="#fff" stroke="#7f8994" stroke-width=".8" stroke-linejoin="round"/>'
+             '<path d="M15 2.5v4h4" fill="#e6eaef" stroke="#7f8994" stroke-width=".8" stroke-linejoin="round"/>'
+             '<path d="M7.5 10h9M7.5 13h9M7.5 16h5" stroke="#9fb0c4" stroke-width=".9" stroke-linecap="round"/>'),
+        layer("M10 22v-2.6l7.4-7.4 2.6 2.6L12.6 22z", AMBER),
+    ],
     "mail": [
         flat('<defs><linearGradient id="env" x1="0" y1="0" x2="0" y2="1">'
              '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde3ec"/></linearGradient></defs>'
