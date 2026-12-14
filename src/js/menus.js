@@ -16,11 +16,30 @@ import { once, emit } from './util.js';
  * switches menus. Arrow keys, Home/End and Escape work as in KDE.
  * Choosing an item emits `gl-activate` with { item, action }.
  */
+/** Shift a popup sideways so it stays inside the viewport. */
+function keepOnScreen(menu) {
+  menu.style.translate = '';
+  const r = menu.getBoundingClientRect();
+  const margin = 4;
+  let dx = 0;
+  if (r.right > innerWidth - margin) dx = innerWidth - margin - r.right;
+  if (r.left + dx < margin) dx = margin - r.left;
+  if (dx) menu.style.translate = `${dx}px 0`;
+}
+
 export function initMenus(root = document) {
   for (const bar of root.querySelectorAll('.gl-menubar')) {
     if (!once(bar, 'menus')) continue;
     const buttons = [...bar.querySelectorAll('.gl-menubar__button')];
     let open = null;
+
+    // The bar is one Tab stop; arrow keys move within it (roving tabindex).
+    const rove = (b) => buttons.forEach((x) => (x.tabIndex = x === b ? 0 : -1));
+    rove(buttons[0]);
+    bar.addEventListener('focusin', (e) => {
+      const b = e.target.closest('.gl-menubar__button');
+      if (b) rove(b);
+    });
 
     const menuOf = (b) => b.nextElementSibling;
     const itemsOf = (m) => [...m.querySelectorAll('.gl-menu__item:not(:disabled)')];
@@ -37,7 +56,9 @@ export function initMenus(root = document) {
         close();
         open = b;
         b.setAttribute('aria-expanded', 'true');
-        menuOf(b).hidden = false;
+        const m = menuOf(b);
+        m.hidden = false;
+        keepOnScreen(m);
       }
       if (focusFirst) itemsOf(menuOf(b))[0]?.focus();
     };
@@ -125,7 +146,7 @@ export function initMenus(root = document) {
     // Alt+letter opens the menu with that mnemonic. Uses e.code so it works
     // on macOS, where Option+letter produces a different character.
     document.addEventListener('keydown', (e) => {
-      if (!e.altKey || e.ctrlKey || e.metaKey || !e.code.startsWith('Key')) return;
+      if (!e.altKey || e.ctrlKey || e.metaKey || !e.code?.startsWith('Key')) return;
       const letter = e.code.slice(3).toLowerCase();
       const b = buttons.find((x) => x.dataset.glMnemonic?.toLowerCase() === letter);
       if (b && b.offsetParent !== null) {

@@ -2,6 +2,9 @@ import { once, emit } from './util.js';
 
 let zTop = 10;
 
+// Matches the breakpoint in adaptive.css where windows fill the screen.
+const narrow = matchMedia('(max-width: 640px)');
+
 /** Bring a window to the front and mark the others inactive. */
 export function focusWindow(win) {
   for (const w of document.querySelectorAll('.gl-window[data-gl-draggable]')) {
@@ -81,7 +84,7 @@ export function initWindows(root = document) {
     win.addEventListener('pointerdown', () => focusWindow(win));
 
     bar?.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.target.closest('button') || win.classList.contains('is-maximized')) return;
+      if (e.button !== 0 || e.target.closest('button') || win.classList.contains('is-maximized') || narrow.matches) return;
       float(win);
       const x0 = win.offsetLeft;
       const y0 = win.offsetTop;
@@ -93,7 +96,7 @@ export function initWindows(root = document) {
 
     const grip = win.querySelector('.gl-sizegrip');
     grip?.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || win.classList.contains('is-maximized')) return;
+      if (e.button !== 0 || win.classList.contains('is-maximized') || narrow.matches) return;
       float(win);
       const w0 = win.offsetWidth;
       const h0 = win.offsetHeight;

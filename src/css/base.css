@@ -17,10 +17,8 @@
   cursor: default;
 }
 
-.gl button,
-.gl input,
-.gl select,
-.gl textarea {
+/* Zero specificity, so any component rule overrides it. */
+:where(.gl) :where(button, input, select, textarea) {
   font: inherit;
   color: inherit;
 }

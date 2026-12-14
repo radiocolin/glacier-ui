@@ -17,5 +17,12 @@ retro desktop interface for the user's websites, and this repo is its foundation
 - Icons are built by `tools/build-icons.py` from Material Icons shapes (Apache-2.0)
   with a glossy 2000s treatment. Add icons there and re-run it; keep
   `src/icons/LICENSE-material.txt` alongside them.
+- Accessibility is required, not optional: white text must reach 4.5:1 on
+  `--gl-accent` and `--gl-title` in every scheme; control borders 3:1. Composite
+  widgets get one Tab stop with arrow-key navigation. Size controls with the
+  touch tokens (`--gl-control-height`, `--gl-check-size`, `--gl-row-height`, …),
+  never fixed px, so `pointer: coarse` can enlarge them.
+- Narrow-screen and preference overrides live in `src/css/adaptive.css`.
+  Check the gallery at 375px wide as well as desktop.
 - `index.html` (the Widget Gallery) is the visual reference. Check changes there
   with `npm run dev`.

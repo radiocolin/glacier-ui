@@ -116,7 +116,7 @@ textarea.gl-textfield {
 .gl-slider {
   appearance: none;
   width: 100%;
-  height: 24px;
+  height: max(24px, calc(var(--gl-slider-thumb) * 1.3 + 4px));
   margin: 0;
   background: transparent;
 }
@@ -143,9 +143,9 @@ textarea.gl-textfield {
 
 .gl-slider::-webkit-slider-thumb {
   appearance: none;
-  width: 17px;
-  height: 22px;
-  margin-top: -8px;
+  width: var(--gl-slider-thumb);
+  height: calc(var(--gl-slider-thumb) * 1.3);
+  margin-top: calc(4px - var(--gl-slider-thumb) * 0.65);
   border: 1px solid var(--gl-accent-edge);
   border-radius: 4px;
   background:
@@ -155,8 +155,8 @@ textarea.gl-textfield {
 }
 
 .gl-slider::-moz-range-thumb {
-  width: 15px;
-  height: 20px;
+  width: calc(var(--gl-slider-thumb) - 2px);
+  height: calc(var(--gl-slider-thumb) * 1.3 - 2px);
   border: 1px solid var(--gl-accent-edge);
   border-radius: 4px;
   background: var(--gl-grad-accent);

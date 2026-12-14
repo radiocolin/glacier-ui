@@ -66,6 +66,23 @@ Color schemes: `setScheme('graphite')` from `glacier.js`, or any
 `<select>` / radio group marked `data-gl-scheme-select`. The choice is saved
 in `localStorage`.
 
+## Small screens and accessibility
+
+- **Phones (≤640px):** a draggable window fills the screen, its title bar
+  sticks to the top, form grids drop to one column, toolbars and button rows
+  wrap, and popup menus stay on screen.
+- **Touch (`pointer: coarse`):** the same look with bigger targets. Controls,
+  rows, menu items and title-bar buttons grow to about 40–44px. The sizes are
+  tokens in `tokens.css`.
+- **Contrast:** white text reaches 4.5:1 on every scheme's accent and title
+  colours, and control borders reach 3:1 (WCAG AA).
+- **Keyboard:** the menu bar, tab bar and list view are each a single Tab stop
+  with arrow-key navigation. Focus shows as the classic dotted rectangle.
+- **Screen readers:** native elements throughout, ARIA roles and states on
+  menus, tabs, toggles and list rows, and a `role="status"` status bar.
+- **Preferences:** `prefers-reduced-motion` disables transitions, and Windows
+  high-contrast (`forced-colors`) falls back to system-drawn controls.
+
 ## Layout
 
 ```
@@ -75,6 +92,7 @@ src/glacier.css     CSS entry point (imports src/css/*)
 src/glacier.js      JS entry point: init(), setScheme(), focusWindow()
 src/css/tokens.css  colors, gradients, fonts and color schemes
 src/css/*.css       one file per widget family
+src/css/adaptive.css  narrow screens, reduced motion, forced colors
 src/js/*.js         one module per behaviour
 src/icons/*.svg     glossy 24px icons (generated — edit tools/build-icons.py)
 tools/              build-icons.py: renders the icon set

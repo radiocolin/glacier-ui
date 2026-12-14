@@ -59,7 +59,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 31px;
+  height: var(--gl-titlebar-height);
   padding: 0 5px 0 8px;
   flex: none;
   border-radius: 6px 6px 0 0;
@@ -104,8 +104,8 @@
 }
 
 .gl-titlebar__button {
-  width: 22px;
-  height: 21px;
+  width: var(--gl-titlebar-button);
+  height: calc(var(--gl-titlebar-button) - 1px);
   padding: 0;
   border: 1px solid rgba(15, 35, 70, 0.55);
   border-radius: 4px;

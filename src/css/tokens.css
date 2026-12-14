@@ -16,12 +16,12 @@
   /* Neutral surfaces */
   --gl-text: #1d2026;
   --gl-text-muted: #5f6772;
-  --gl-text-disabled: #a2a8b0;
+  --gl-text-disabled: #8f959d;
   --gl-window-bg: #e9ecf0;
   --gl-pane-bg: #eef1f4;
   --gl-base: #ffffff;           /* text fields, lists */
   --gl-alt-base: #f4f5f7;       /* alternating list rows */
-  --gl-border: #9ba3ad;
+  --gl-border: #828a94;          /* ≥3:1 against fields and panes (WCAG 1.4.11) */
   --gl-border-light: #c3c9d1;
   --gl-highlight: #ffffff;      /* the 1px "lit edge" on raised surfaces */
 
@@ -42,14 +42,35 @@
   /* Geometry */
   --gl-radius: 3px;
   --gl-control-height: 27px;
+  --gl-check-size: 17px;
+  --gl-row-height: 31px;
+  --gl-menu-item-pad: 3px;
+  --gl-titlebar-height: 31px;
+  --gl-titlebar-button: 22px;
+  --gl-slider-thumb: 17px;
+}
+
+/* Touch screens: same look, bigger targets (≈44px where it matters). */
+@media (pointer: coarse) {
+  :root {
+    --gl-control-height: 40px;
+    --gl-check-size: 24px;
+    --gl-row-height: 44px;
+    --gl-menu-item-pad: 11px;
+    --gl-titlebar-height: 40px;
+    --gl-titlebar-button: 32px;
+    --gl-slider-thumb: 26px;
+  }
 }
 
 /* ---- Color schemes ------------------------------------------------------ */
+/* Contrast rule: white must reach 4.5:1 on --gl-accent and --gl-title
+   (they carry text: default buttons, selections, title bars). */
 
 :root,
 [data-gl-scheme="glacier"] {
   --gl-accent-hi: #9cc0f1;
-  --gl-accent: #5087d6;
+  --gl-accent: #3373cf;
   --gl-accent-lo: #3467b6;
   --gl-accent-edge: #2a5598;
   --gl-accent-text: #ffffff;
@@ -65,13 +86,13 @@
 
 [data-gl-scheme="graphite"] {
   --gl-accent-hi: #c3cad3;
-  --gl-accent: #808c9b;
+  --gl-accent: #6a7686;
   --gl-accent-lo: #5f6b7a;
   --gl-accent-edge: #48525e;
   --gl-accent-text: #ffffff;
 
   --gl-title-hi: #a9b2bd;
-  --gl-title: #707c8b;
+  --gl-title: #6a7684;
   --gl-title-lo: #59646f;
   --gl-title-edge: #3e4650;
 
@@ -81,14 +102,14 @@
 
 [data-gl-scheme="meadow"] {
   --gl-accent-hi: #b0df95;
-  --gl-accent: #5fae3f;
-  --gl-accent-lo: #3f8b27;
-  --gl-accent-edge: #2f6a1c;
+  --gl-accent: #47832f;
+  --gl-accent-lo: #326c1e;
+  --gl-accent-edge: #26541a;
   --gl-accent-text: #ffffff;
 
   --gl-title-hi: #9ccf7f;
-  --gl-title: #559f37;
-  --gl-title-lo: #3f8427;
+  --gl-title: #46832d;
+  --gl-title-lo: #356f20;
   --gl-title-edge: #2d621b;
 
   --gl-desktop-1: #e1efd6;
@@ -97,14 +118,14 @@
 
 [data-gl-scheme="ember"] {
   --gl-accent-hi: #f5be93;
-  --gl-accent: #dc7637;
-  --gl-accent-lo: #b9561d;
+  --gl-accent: #b85a20;
+  --gl-accent-lo: #9a4615;
   --gl-accent-edge: #8c3f12;
   --gl-accent-text: #ffffff;
 
   --gl-title-hi: #eaa676;
-  --gl-title: #cc6a2e;
-  --gl-title-lo: #ad521c;
+  --gl-title: #b35d28;
+  --gl-title-lo: #9c4a18;
   --gl-title-edge: #7f3a10;
 
   --gl-desktop-1: #f6e4d4;
@@ -115,7 +136,7 @@
    Re-declared on [data-gl-scheme] so a scheme scoped to a subtree works too. */
 :root,
 [data-gl-scheme] {
-  --gl-grad-accent: linear-gradient(var(--gl-accent-hi), var(--gl-accent) 50%, var(--gl-accent-lo));
+  --gl-grad-accent: linear-gradient(var(--gl-accent-hi), var(--gl-accent) 38%, var(--gl-accent-lo));
   --gl-grad-title: linear-gradient(var(--gl-title-hi), var(--gl-title) 45%, var(--gl-title-lo));
   --gl-focus-ring: 0 0 0 2px color-mix(in srgb, var(--gl-accent) 35%, transparent);
   --gl-hover-edge: color-mix(in srgb, var(--gl-accent) 65%, var(--gl-border));

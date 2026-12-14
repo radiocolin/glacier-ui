@@ -85,11 +85,14 @@ body {
   margin: 4px 0 0;
 }
 
-@media (max-width: 720px) {
-  .gallery .gl-grid {
-    --gl-cols: 1;
+@media (max-width: 640px) {
+  .buttons-grid {
+    gap: 10px 8px;
   }
-  .gallery .gl-toolbar {
-    flex-wrap: wrap;
+  .buttons-grid > .gl-check:has(input[type="radio"]) {
+    padding-left: 4px;
+  }
+  .dialog-stage {
+    min-height: 0;
   }
 }

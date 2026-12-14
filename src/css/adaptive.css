@@ -1,0 +1,160 @@
+/* Glacier UI — narrow screens and accessibility preferences.
+   Loaded last so it can adjust any component. */
+
+/* ---- Narrow screens ----------------------------------------------------- */
+
+/* Toolbars and dialog button rows wrap instead of overflowing. */
+.gl-toolbar,
+.gl-window__footer {
+  flex-wrap: wrap;
+}
+
+/* Tab bars scroll sideways rather than squashing. */
+.gl-tabs__list {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gl-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.gl-tab {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  /* A phone is one window at a time: draggable windows fill the screen. */
+  .gl-desktop {
+    display: block;
+    padding: 0;
+  }
+
+  /* Desktop icons only show once no window covers the screen. */
+  .gl-desktop:has(> .gl-window[data-gl-draggable]:not([hidden])) > .gl-desktop-icon {
+    display: none;
+  }
+
+  .gl-window[data-gl-draggable] {
+    position: relative !important;
+    inset: auto !important;
+    z-index: 1 !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 !important;
+    border-width: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .gl-window[data-gl-draggable] > .gl-titlebar {
+    border-radius: 0;
+    touch-action: auto;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  /* Moving, resizing and maximizing mean nothing when a window is the screen. */
+  .gl-window[data-gl-draggable] .gl-sizegrip,
+  .gl-window[data-gl-draggable] [data-gl-window="maximize"] {
+    display: none;
+  }
+
+  .gl-window__body {
+    padding: 10px 8px 0;
+  }
+
+  .gl-tabs__panel {
+    padding: 12px 10px;
+  }
+
+  .gl-group {
+    padding: 8px 10px 12px;
+  }
+
+  .gl-grid {
+    --gl-cols: 1;
+  }
+
+  .gl-toolbar__button {
+    padding-inline: 6px;
+  }
+
+  .gl-window__footer .gl-button {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .gl-window__footer .gl-spacer {
+    display: none;
+  }
+
+  .gl-button {
+    min-width: 0;
+    padding-inline: 10px;
+  }
+
+  /* Popup menus never run off the right edge. */
+  .gl-menu {
+    max-width: calc(100vw - 16px);
+  }
+}
+
+/* ---- Reduced motion ----------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .gl *,
+  .gl *::before,
+  .gl *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ---- Windows high-contrast / forced colors ------------------------------ */
+/* Background images vanish in forced colors, so hand drawn controls back to
+   the system and give state to borders instead. */
+
+@media (forced-colors: active) {
+  .gl-check > input,
+  .gl-slider,
+  .gl-progress,
+  .gl-combo > select {
+    appearance: auto;
+  }
+
+  .gl-combo::after,
+  .gl-combo__swatch {
+    display: none;
+  }
+
+  .gl-titlebar__button {
+    forced-color-adjust: none;
+  }
+
+  .gl-button--default,
+  .gl-button[aria-pressed="true"],
+  .gl-tab[aria-selected="true"],
+  .gl-menubar__button[aria-expanded="true"] {
+    border: 2px solid Highlight;
+  }
+
+  .gl-listview tbody tr[aria-selected="true"] > td,
+  .gl-menu__item:focus,
+  .gl-menu__item:hover {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .gl-window,
+  .gl-menu,
+  .gl-group,
+  .gl-tabs__panel {
+    border: 1px solid CanvasText;
+  }
+}

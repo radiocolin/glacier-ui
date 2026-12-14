@@ -18,8 +18,13 @@
   user-select: none;
 }
 
-.gl-listview:focus {
+.gl-listview tbody tr:focus {
   outline: none;
+}
+
+.gl-listview tbody tr:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -3px;
 }
 
 .gl-listview th {
@@ -41,7 +46,7 @@
 }
 
 .gl-listview td {
-  height: 31px;
+  height: var(--gl-row-height);
   padding: 3px 10px;
   white-space: nowrap;
 }
@@ -50,14 +55,14 @@
   background: var(--gl-alt-base);
 }
 
+.gl-listview tbody tr[aria-selected="true"] {
+  color: var(--gl-accent-text);
+}
+
 .gl-listview tbody tr[aria-selected="true"] > td {
   background: var(--gl-grad-accent);
   color: var(--gl-accent-text);
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.2);
-}
-
-.gl-listview:focus-visible tbody tr[aria-selected="true"] > td {
-  box-shadow: inset 0 1px 0 var(--gl-accent-edge), inset 0 -1px 0 var(--gl-accent-edge);
 }
 
 /* A cell with a leading icon. */

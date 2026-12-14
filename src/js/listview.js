@@ -12,17 +12,28 @@ export function initListviews(root = document) {
     if (!body) continue;
 
     table.setAttribute('role', 'grid');
-    if (!table.hasAttribute('tabindex')) table.tabIndex = 0;
     const rows = () => [...body.rows];
     for (const r of rows()) if (!r.hasAttribute('aria-selected')) r.setAttribute('aria-selected', 'false');
 
     const selected = () => rows().find((r) => r.getAttribute('aria-selected') === 'true');
 
-    const select = (row) => {
-      if (!row || row === selected()) return;
-      for (const r of rows()) r.setAttribute('aria-selected', String(r === row));
-      row.scrollIntoView({ block: 'nearest' });
-      emit(table, 'gl-select', { row, index: rows().indexOf(row) });
+    // Focus lives on the rows (one Tab stop), so screen readers announce each
+    // row as the selection moves.
+    const rove = () => {
+      const cur = selected() ?? rows()[0];
+      for (const r of rows()) r.tabIndex = r === cur ? 0 : -1;
+    };
+    rove();
+
+    const select = (row, focus = false) => {
+      if (!row) return;
+      if (row !== selected()) {
+        for (const r of rows()) r.setAttribute('aria-selected', String(r === row));
+        rove();
+        row.scrollIntoView({ block: 'nearest' });
+        emit(table, 'gl-select', { row, index: rows().indexOf(row) });
+      }
+      if (focus) row.focus();
     };
 
     const activate = (row) => row && emit(table, 'gl-activate', { row, index: rows().indexOf(row) });
@@ -41,7 +52,7 @@ export function initListviews(root = document) {
       }[e.key];
       if (next) {
         e.preventDefault();
-        select(next);
+        select(next, true);
       } else if (e.key === 'Enter') {
         e.preventDefault();
         activate(selected());
