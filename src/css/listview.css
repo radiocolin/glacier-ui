@@ -1,0 +1,73 @@
+/* List view: a sunken frame holding a <table class="gl-listview">. */
+
+.gl-listview-frame {
+  overflow: auto;
+  border: 1px solid var(--gl-border);
+  border-radius: 2px;
+  background: var(--gl-base);
+  box-shadow: var(--gl-shadow-sunken);
+}
+
+.gl-listview-frame:focus-within {
+  border-color: var(--gl-accent);
+}
+
+.gl-listview {
+  width: 100%;
+  border-collapse: collapse;
+  user-select: none;
+}
+
+.gl-listview:focus {
+  outline: none;
+}
+
+.gl-listview th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 10px;
+  border-right: 1px solid var(--gl-border-light);
+  border-bottom: 1px solid var(--gl-border);
+  background: var(--gl-grad-button);
+  box-shadow: inset 0 1px 0 var(--gl-highlight), inset 1px 0 0 var(--gl-highlight);
+  font-weight: normal;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.gl-listview th:last-child {
+  border-right: 0;
+}
+
+.gl-listview td {
+  height: 31px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+.gl-listview tbody tr:nth-child(even) > td {
+  background: var(--gl-alt-base);
+}
+
+.gl-listview tbody tr[aria-selected="true"] > td {
+  background: var(--gl-grad-accent);
+  color: var(--gl-accent-text);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.gl-listview:focus-visible tbody tr[aria-selected="true"] > td {
+  box-shadow: inset 0 1px 0 var(--gl-accent-edge), inset 0 -1px 0 var(--gl-accent-edge);
+}
+
+/* A cell with a leading icon. */
+.gl-listview__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gl-listview__label > .gl-icon {
+  width: 24px;
+  height: 24px;
+}

@@ -1,0 +1,233 @@
+/* Text fields, combo boxes, sliders and progress bars. */
+
+.gl-textfield {
+  width: 100%;
+  height: var(--gl-control-height);
+  padding: 0 7px;
+  border: 1px solid var(--gl-border);
+  border-radius: 2px;
+  background: var(--gl-base);
+  box-shadow: var(--gl-shadow-sunken);
+  cursor: text;
+}
+
+textarea.gl-textfield {
+  height: auto;
+  min-height: 80px;
+  padding: 5px 7px;
+  resize: vertical;
+}
+
+.gl-textfield:focus {
+  outline: none;
+  border-color: var(--gl-accent);
+  box-shadow: var(--gl-shadow-sunken), var(--gl-focus-ring);
+}
+
+.gl-textfield::selection {
+  background: var(--gl-accent);
+  color: var(--gl-accent-text);
+}
+
+.gl-textfield:disabled {
+  border-color: var(--gl-border-light);
+  background: var(--gl-alt-base);
+  color: var(--gl-text-disabled);
+}
+
+/* ---- Combo box ---------------------------------------------------------- */
+/* <div class="gl-combo"><select>…</select></div>
+   Add .gl-combo--swatch and a <span class="gl-combo__swatch"> for a color chip. */
+
+.gl-combo {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+
+.gl-combo > select {
+  appearance: none;
+  width: 100%;
+  height: var(--gl-control-height);
+  padding: 0 36px 0 9px;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius);
+  background: var(--gl-grad-button);
+  box-shadow: var(--gl-shadow-raised);
+  text-overflow: ellipsis;
+}
+
+.gl-combo > select:hover {
+  border-color: var(--gl-hover-edge);
+  background: var(--gl-grad-button-hover);
+}
+
+.gl-combo > select:focus-visible {
+  outline: none;
+  border-color: var(--gl-accent);
+  box-shadow: var(--gl-shadow-raised), var(--gl-focus-ring);
+}
+
+.gl-combo > select:disabled {
+  border-color: var(--gl-border-light);
+  background: var(--gl-grad-disabled);
+  box-shadow: none;
+  color: var(--gl-text-disabled);
+}
+
+.gl-combo::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 27px;
+  border-left: 1px solid var(--gl-border-light);
+  box-shadow: inset 1px 0 0 var(--gl-highlight);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%232b313a'/%3E%3C/svg%3E") center / 10px 6px no-repeat;
+  pointer-events: none;
+}
+
+.gl-combo:has(> select:disabled)::after {
+  opacity: 0.4;
+}
+
+.gl-combo--swatch > select {
+  padding-left: 33px;
+}
+
+.gl-combo__swatch {
+  position: absolute;
+  top: 50%;
+  left: 9px;
+  width: 17px;
+  height: 17px;
+  translate: 0 -50%;
+  border: 1px solid var(--gl-accent-edge);
+  border-radius: 3px;
+  background: var(--gl-grad-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+/* ---- Slider ------------------------------------------------------------- */
+/* <input type="range" class="gl-slider"> */
+
+.gl-slider {
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+}
+
+.gl-slider:focus-visible {
+  outline-offset: 0;
+}
+
+.gl-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid var(--gl-border);
+  border-radius: 4px;
+  background: linear-gradient(#c8cdd4, #eef0f3 60%, #f8f9fa);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.12);
+}
+
+.gl-slider::-moz-range-track {
+  height: 6px;
+  border: 1px solid var(--gl-border);
+  border-radius: 4px;
+  background: linear-gradient(#c8cdd4, #eef0f3 60%, #f8f9fa);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.12);
+}
+
+.gl-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 17px;
+  height: 22px;
+  margin-top: -8px;
+  border: 1px solid var(--gl-accent-edge);
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, transparent 4px, rgba(255, 255, 255, 0.35) 4px 5px, transparent 5px 11px, rgba(255, 255, 255, 0.35) 11px 12px, transparent 12px) center / 100% 8px no-repeat,
+    var(--gl-grad-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.gl-slider::-moz-range-thumb {
+  width: 15px;
+  height: 20px;
+  border: 1px solid var(--gl-accent-edge);
+  border-radius: 4px;
+  background: var(--gl-grad-accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.gl-slider:hover::-webkit-slider-thumb {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.18)),
+    var(--gl-grad-accent);
+}
+
+.gl-slider:disabled::-webkit-slider-thumb {
+  border-color: var(--gl-border);
+  background: var(--gl-grad-disabled);
+  box-shadow: none;
+}
+
+.gl-slider:disabled::-moz-range-thumb {
+  border-color: var(--gl-border);
+  background: var(--gl-grad-disabled);
+  box-shadow: none;
+}
+
+/* ---- Progress bar ------------------------------------------------------- */
+/* <progress class="gl-progress" max="100" value="72"> */
+
+.gl-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 24px;
+  padding: 1px;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius);
+  background: var(--gl-grad-sunken);
+  box-shadow: var(--gl-shadow-sunken);
+  overflow: hidden;
+  color: var(--gl-accent);
+}
+
+.gl-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.gl-progress::-webkit-progress-value {
+  border: 1px solid var(--gl-accent-edge);
+  border-radius: 2px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 50%),
+    var(--gl-grad-accent);
+}
+
+.gl-progress::-moz-progress-bar {
+  border: 1px solid var(--gl-accent-edge);
+  border-radius: 2px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 50%),
+    var(--gl-grad-accent);
+}
+
+/* Label / control / value row, as used for sliders and progress bars. */
+.gl-meter-row {
+  display: grid;
+  grid-template-columns: auto 1fr 3.2em;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+.gl-meter-row > output,
+.gl-meter-row > .gl-meter-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

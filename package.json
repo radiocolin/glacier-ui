@@ -1,0 +1,12 @@
+{
+  "name": "glacier-ui",
+  "version": "0.1.0",
+  "description": "A 2000s-era desktop widget toolkit for the web: plain CSS and vanilla JS, no build step.",
+  "type": "module",
+  "private": true,
+  "main": "src/glacier.js",
+  "style": "src/glacier.css",
+  "scripts": {
+    "dev": "python3 -m http.server 8417"
+  }
+}

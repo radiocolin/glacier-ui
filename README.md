@@ -1,0 +1,89 @@
+# Glacier UI
+
+A widget toolkit for the web in the style of a mid-2000s KDE desktop: glossy
+gradients, 1px lit edges, dotted focus rectangles, mnemonic underlines, and
+title bars you can double-click to shade.
+
+It is the foundation for restyling websites as that kind of desktop. The end
+goal is a full desktop shell with a panel, a taskbar and multiple windows.
+
+- **No dependencies and no build step.** Link one CSS file and import one JS module.
+- **Theme-able.** Every color comes from custom properties in `src/css/tokens.css`.
+  It ships four schemes: Glacier, Graphite, Meadow and Ember.
+- **Semantic HTML first.** Widgets are real `<button>`, `<input>`, `<select>`,
+  `<progress>`, `<fieldset>` and `<table>` elements, so they work without JS
+  and with assistive tech. The JS only adds behaviour.
+
+## Try it
+
+```bash
+npm run dev     # or: python3 -m http.server 8417
+```
+
+Then open <http://localhost:8417>. The page is the *Widget Gallery*, which is
+also the visual reference for the toolkit.
+
+(ES modules don't load from `file://`, so you need a local server.)
+
+## Using it on a site
+
+```html
+<link rel="stylesheet" href="glacier-ui/src/glacier.css">
+<body class="gl">
+  …
+  <script type="module">
+    import { init } from './glacier-ui/src/glacier.js';
+    init();
+  </script>
+</body>
+```
+
+Everything is scoped under `.gl` and prefixed `gl-`, so it won't restyle the
+rest of a page.
+
+## Widgets
+
+| Widget | Markup | Behaviour (JS) |
+| --- | --- | --- |
+| Desktop | `.gl-desktop`, `.gl-desktop-icon` | — |
+| Window | `.gl-window` › `.gl-titlebar`, `.gl-window__body`, `.gl-window__footer` | shade, maximize, close (`gl-close`, cancelable); `data-gl-draggable` to move and resize |
+| Menu bar | `.gl-menubar` › `.gl-menubar__item` › `.gl-menubar__button` + `.gl-menu` | click/hover, arrow keys, Esc, Alt+mnemonic (`data-gl-mnemonic`); emits `gl-activate` |
+| Toolbar | `.gl-toolbar`, `.gl-toolbar__button`, `.gl-toolbar__separator` | — |
+| Status bar | `.gl-statusbar`, `.gl-statusbar__text`, `.gl-statusbar__panel`, `.gl-sizegrip` | grip resizes a draggable window |
+| Push button | `.gl-button`, `.gl-button--default` | — |
+| Toggle button | `.gl-button[aria-pressed]` | toggles; `data-gl-group` makes them exclusive |
+| Check box / radio | `label.gl-check > input` | native |
+| Tabs | `.gl-tabs` › `.gl-tabs__list[role=tablist]` › `.gl-tab`, `.gl-tabs__panel` | click, arrow keys; emits `gl-tabchange` |
+| Group box | `fieldset.gl-group > legend` | — |
+| Text field | `input.gl-textfield`, `textarea.gl-textfield` | native |
+| Combo box | `.gl-combo > select` (`.gl-combo--swatch` + `.gl-combo__swatch`) | native |
+| Slider | `input[type=range].gl-slider` | `data-gl-output` / `data-gl-format` keep a label in sync |
+| Progress bar | `progress.gl-progress` | native |
+| List view | `.gl-listview-frame > table.gl-listview` | single selection, arrow keys; emits `gl-select`, `gl-activate` |
+| Layout helpers | `.gl-form`, `.gl-grid`, `.gl-stack`, `.gl-row`, `.gl-meter-row`, `.gl-spacer` | — |
+
+Color schemes: `setScheme('graphite')` from `glacier.js`, or any
+`<select>` / radio group marked `data-gl-scheme-select`. The choice is saved
+in `localStorage`.
+
+## Layout
+
+```
+index.html          Widget Gallery: the demo and visual reference
+demo/               CSS/JS for the gallery only (not part of the toolkit)
+src/glacier.css     CSS entry point (imports src/css/*)
+src/glacier.js      JS entry point: init(), setScheme(), focusWindow()
+src/css/tokens.css  colors, gradients, fonts and color schemes
+src/css/*.css       one file per widget family
+src/js/*.js         one module per behaviour
+src/icons/*.svg     original glossy 24px icons
+```
+
+## Roadmap toward the desktop
+
+- [ ] Window manager: stacking, a taskbar entry for each window, minimizing to the taskbar
+- [ ] Kicker-style panel: K menu, taskbar, system tray and clock
+- [ ] Custom combo-box popup (styled list instead of the native one)
+- [ ] Spin box, tree view, splitter, scroll bars, tooltips, context menus
+- [ ] Modal dialogs: message box and file dialog
+- [ ] Larger icon set; a 16px menu variant of each icon

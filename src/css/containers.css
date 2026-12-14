@@ -1,0 +1,111 @@
+/* Tab widgets, group boxes and form layout. */
+
+.gl-tabs {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gl-tabs__list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding-left: 8px;
+  margin-bottom: -1px;
+}
+
+.gl-tab {
+  position: relative;
+  display: inline-grid;
+  padding: 5px 16px 4px;
+  border: 1px solid var(--gl-border);
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(#fafbfc, #e2e5ea);
+  box-shadow: inset 0 1px 0 var(--gl-highlight);
+}
+
+/* Reserve the bold width so tabs don't jump when selected. */
+.gl-tab::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: bold;
+}
+
+.gl-tab:hover:not([aria-selected="true"]) {
+  background: linear-gradient(#ffffff, #e9edf2);
+  box-shadow: inset 0 2px 0 var(--gl-accent-hi);
+}
+
+.gl-tab[aria-selected="true"] {
+  padding: 7px 16px 7px;
+  border-bottom-color: var(--gl-pane-bg);
+  background: linear-gradient(#ffffff, var(--gl-pane-bg) 60%);
+  box-shadow: inset 0 2px 0 var(--gl-accent-hi), inset 0 3px 0 var(--gl-highlight);
+  font-weight: bold;
+}
+
+.gl-tab:focus-visible {
+  outline-offset: -4px;
+}
+
+.gl-tabs__panel {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--gl-border);
+  border-radius: 0 4px 4px 4px;
+  background: var(--gl-pane-bg);
+  box-shadow: inset 0 1px 0 var(--gl-highlight);
+}
+
+.gl-tabs__panel[hidden] {
+  display: none;
+}
+
+/* ---- Group box ---------------------------------------------------------- */
+
+.gl-group {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 16px 16px;
+  border: 1px solid var(--gl-border-light);
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 var(--gl-highlight), 0 1px 0 var(--gl-highlight);
+}
+
+.gl-group > legend {
+  margin-left: 6px;
+  padding: 0 6px;
+  font-weight: bold;
+}
+
+/* ---- Layout helpers ----------------------------------------------------- */
+
+/* Two-column label / field grid. */
+.gl-form {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.gl-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--gl-cols, 2), minmax(0, 1fr));
+  gap: var(--gl-gap, 16px);
+}
+
+.gl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gl-gap, 10px);
+}
+
+.gl-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gl-gap, 8px);
+}

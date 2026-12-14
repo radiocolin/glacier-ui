@@ -1,0 +1,122 @@
+/*
+ * Glacier UI — design tokens
+ *
+ * Every component reads its colors from these custom properties. A color
+ * scheme is just a block that overrides the scheme tokens; switch schemes by
+ * setting data-gl-scheme on <html> (see src/js/scheme.js).
+ */
+
+:root {
+  /* Typography */
+  --gl-font: "Noto Sans", "DejaVu Sans", "Bitstream Vera Sans", "Lucida Grande",
+    "Segoe UI", Tahoma, Verdana, sans-serif;
+  --gl-font-size: 14px;
+  --gl-font-size-small: 13px;
+
+  /* Neutral surfaces */
+  --gl-text: #1d2026;
+  --gl-text-muted: #5f6772;
+  --gl-text-disabled: #a2a8b0;
+  --gl-window-bg: #e9ecf0;
+  --gl-pane-bg: #eef1f4;
+  --gl-base: #ffffff;           /* text fields, lists */
+  --gl-alt-base: #f4f5f7;       /* alternating list rows */
+  --gl-border: #9ba3ad;
+  --gl-border-light: #c3c9d1;
+  --gl-highlight: #ffffff;      /* the 1px "lit edge" on raised surfaces */
+
+  /* Shared gradients */
+  --gl-grad-button: linear-gradient(#ffffff, #eff1f4 55%, #e0e4e9);
+  --gl-grad-button-hover: linear-gradient(#ffffff, #f2f6fb 55%, #e4ebf4);
+  --gl-grad-button-down: linear-gradient(#d2d7de, #e3e6ea 60%, #eceef1);
+  --gl-grad-disabled: linear-gradient(#f6f7f8, #eceef1);
+  --gl-grad-chrome: linear-gradient(#f7f8fa, #e8ebef);
+  --gl-grad-sunken: linear-gradient(#e2e5e9, #f7f8fa);
+
+  /* Shadows */
+  --gl-shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 1px rgba(0, 0, 0, 0.1);
+  --gl-shadow-sunken: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+  --gl-shadow-window: 0 12px 32px rgba(16, 36, 72, 0.32), 0 2px 6px rgba(16, 36, 72, 0.22);
+  --gl-shadow-popup: 2px 4px 10px rgba(0, 0, 0, 0.25);
+
+  /* Geometry */
+  --gl-radius: 3px;
+  --gl-control-height: 27px;
+}
+
+/* ---- Color schemes ------------------------------------------------------ */
+
+:root,
+[data-gl-scheme="glacier"] {
+  --gl-accent-hi: #9cc0f1;
+  --gl-accent: #5087d6;
+  --gl-accent-lo: #3467b6;
+  --gl-accent-edge: #2a5598;
+  --gl-accent-text: #ffffff;
+
+  --gl-title-hi: #86ace3;
+  --gl-title: #4474bd;
+  --gl-title-lo: #3060a8;
+  --gl-title-edge: #234a85;
+
+  --gl-desktop-1: #d6e4f6;
+  --gl-desktop-2: #8fb2e3;
+}
+
+[data-gl-scheme="graphite"] {
+  --gl-accent-hi: #c3cad3;
+  --gl-accent: #808c9b;
+  --gl-accent-lo: #5f6b7a;
+  --gl-accent-edge: #48525e;
+  --gl-accent-text: #ffffff;
+
+  --gl-title-hi: #a9b2bd;
+  --gl-title: #707c8b;
+  --gl-title-lo: #59646f;
+  --gl-title-edge: #3e4650;
+
+  --gl-desktop-1: #dfe2e6;
+  --gl-desktop-2: #9aa3ae;
+}
+
+[data-gl-scheme="meadow"] {
+  --gl-accent-hi: #b0df95;
+  --gl-accent: #5fae3f;
+  --gl-accent-lo: #3f8b27;
+  --gl-accent-edge: #2f6a1c;
+  --gl-accent-text: #ffffff;
+
+  --gl-title-hi: #9ccf7f;
+  --gl-title: #559f37;
+  --gl-title-lo: #3f8427;
+  --gl-title-edge: #2d621b;
+
+  --gl-desktop-1: #e1efd6;
+  --gl-desktop-2: #94c47a;
+}
+
+[data-gl-scheme="ember"] {
+  --gl-accent-hi: #f5be93;
+  --gl-accent: #dc7637;
+  --gl-accent-lo: #b9561d;
+  --gl-accent-edge: #8c3f12;
+  --gl-accent-text: #ffffff;
+
+  --gl-title-hi: #eaa676;
+  --gl-title: #cc6a2e;
+  --gl-title-lo: #ad521c;
+  --gl-title-edge: #7f3a10;
+
+  --gl-desktop-1: #f6e4d4;
+  --gl-desktop-2: #dba27c;
+}
+
+/* Derived — kept here so components never hand-build accent gradients.
+   Re-declared on [data-gl-scheme] so a scheme scoped to a subtree works too. */
+:root,
+[data-gl-scheme] {
+  --gl-grad-accent: linear-gradient(var(--gl-accent-hi), var(--gl-accent) 50%, var(--gl-accent-lo));
+  --gl-grad-title: linear-gradient(var(--gl-title-hi), var(--gl-title) 45%, var(--gl-title-lo));
+  --gl-focus-ring: 0 0 0 2px color-mix(in srgb, var(--gl-accent) 35%, transparent);
+  --gl-hover-edge: color-mix(in srgb, var(--gl-accent) 65%, var(--gl-border));
+}

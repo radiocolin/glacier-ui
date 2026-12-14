@@ -1,0 +1,207 @@
+/* Window frame, title bar and the desktop it sits on. */
+
+.gl-desktop {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+  background:
+    linear-gradient(118deg, transparent 0 58%, rgba(255, 255, 255, 0.22) 58% 67%, transparent 67%),
+    linear-gradient(62deg, transparent 0 14%, rgba(255, 255, 255, 0.16) 14% 22%, transparent 22%),
+    linear-gradient(150deg, transparent 0 80%, rgba(0, 30, 80, 0.08) 80%),
+    linear-gradient(160deg, var(--gl-desktop-1), var(--gl-desktop-2));
+}
+
+.gl-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--gl-window-bg);
+  border: 1px solid var(--gl-title-edge);
+  border-radius: 7px 7px 3px 3px;
+  box-shadow: var(--gl-shadow-window);
+}
+
+.gl-window[hidden] {
+  display: none;
+}
+
+.gl-window.is-maximized {
+  position: fixed !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: 0;
+  z-index: 1000;
+}
+
+.gl-window.is-maximized > .gl-titlebar {
+  border-radius: 0;
+}
+
+/* Window shading (double-click the title bar): roll up to the title bar. */
+.gl-window.is-shaded {
+  height: auto !important;
+}
+
+.gl-window.is-shaded > :not(.gl-titlebar) {
+  display: none;
+}
+
+.gl-window.is-shaded > .gl-titlebar {
+  border-radius: 6px;
+}
+
+.gl-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 31px;
+  padding: 0 5px 0 8px;
+  flex: none;
+  border-radius: 6px 6px 0 0;
+  background: var(--gl-grad-title);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  color: #fff;
+  font-weight: bold;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+  user-select: none;
+  touch-action: none;
+}
+
+.gl-window[data-gl-draggable] > .gl-titlebar {
+  cursor: default;
+}
+
+.gl-window.is-inactive > .gl-titlebar {
+  filter: saturate(0.3) brightness(1.12);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.gl-titlebar__icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+
+.gl-titlebar__title {
+  flex: 1;
+  margin: 0;
+  font: inherit;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gl-titlebar__buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.gl-titlebar__button {
+  width: 22px;
+  height: 21px;
+  padding: 0;
+  border: 1px solid rgba(15, 35, 70, 0.55);
+  border-radius: 4px;
+  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#ffffff, #e8edf4 55%, #d3dbe6);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+.gl-titlebar__button:hover {
+  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#ffffff, #f3f7fc 55%, #e0e8f3);
+}
+
+.gl-titlebar__button:active {
+  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#c9d2de, #e6ebf1);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.gl-titlebar__button:focus-visible {
+  outline-color: #fff;
+}
+
+.gl-titlebar__button[data-gl-window="minimize"] {
+  --gl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='2' y='8' width='8' height='2' rx='.5' fill='%23243a5c'/%3E%3C/svg%3E");
+}
+
+.gl-titlebar__button[data-gl-window="maximize"] {
+  --gl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='2.5' y='2.5' width='7' height='7' fill='none' stroke='%23243a5c' stroke-width='1.2'/%3E%3Crect x='2.5' y='2.5' width='7' height='1.6' fill='%23243a5c'/%3E%3C/svg%3E");
+}
+
+.gl-titlebar__button[data-gl-window="close"] {
+  --gl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3l-6 6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  border-color: #8e2216;
+  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#f39a86, #e0543b 50%, #c63a24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+.gl-titlebar__button[data-gl-window="close"]:hover {
+  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#f7b1a1, #ea6850 50%, #d2452d);
+}
+
+.gl-titlebar__button[data-gl-window="close"]:active {
+  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#b3331f, #d9573f);
+}
+
+/* Window content regions */
+
+.gl-window__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 12px 0;
+}
+
+.gl-window__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  flex: none;
+}
+
+.gl-window__footer .gl-button {
+  min-width: 84px;
+}
+
+/* Desktop icons */
+
+.gl-desktop-icon {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 84px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.gl-desktop-icon > span {
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.gl-desktop-icon:focus > span,
+.gl-desktop-icon.is-selected > span {
+  background: var(--gl-accent);
+  text-shadow: none;
+}
+
+.gl-desktop-icon:focus-visible {
+  outline: none;
+}
+
+.gl-desktop-icon:focus-visible > span {
+  outline: 1px dotted #fff;
+}

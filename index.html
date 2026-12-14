@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-gl-scheme="glacier">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Widget Gallery — Glacier UI</title>
+  <link rel="icon" href="src/icons/home.svg">
+  <link rel="stylesheet" href="src/glacier.css">
+  <link rel="stylesheet" href="demo/demo.css">
+</head>
+<body class="gl">
+<main class="gl-desktop" id="desktop">
+
+  <button class="gl-desktop-icon" id="gallery-icon" style="left: 20px; top: 20px">
+    <img class="gl-icon gl-icon--48" src="src/icons/home.svg" alt="">
+    <span>Widget Gallery</span>
+  </button>
+
+  <section class="gl-window gallery" id="gallery" data-gl-draggable aria-labelledby="gallery-title">
+    <header class="gl-titlebar">
+      <img class="gl-titlebar__icon" src="src/icons/home.svg" alt="">
+      <h1 class="gl-titlebar__title" id="gallery-title">Widget Gallery</h1>
+      <div class="gl-titlebar__buttons">
+        <button class="gl-titlebar__button" data-gl-window="minimize" aria-label="Shade" title="Shade"></button>
+        <button class="gl-titlebar__button" data-gl-window="maximize" aria-label="Maximize" title="Maximize"></button>
+        <button class="gl-titlebar__button" data-gl-window="close" aria-label="Close" title="Close"></button>
+      </div>
+    </header>
+
+    <nav class="gl-menubar" role="menubar" aria-label="Main menu">
+      <div class="gl-menubar__item">
+        <button class="gl-menubar__button" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-gl-mnemonic="f"><u>F</u>ile</button>
+        <div class="gl-menu" role="menu" hidden>
+          <button class="gl-menu__item" role="menuitem" data-action="add"><img src="src/icons/add.svg" alt=""><span>New</span><kbd class="gl-menu__shortcut">Ctrl+N</kbd></button>
+          <button class="gl-menu__item" role="menuitem" data-action="open"><img src="src/icons/open.svg" alt=""><span>Open…</span><kbd class="gl-menu__shortcut">Ctrl+O</kbd></button>
+          <button class="gl-menu__item" role="menuitem" data-action="save"><span>Save</span><kbd class="gl-menu__shortcut">Ctrl+S</kbd></button>
+          <button class="gl-menu__item" role="menuitem" disabled><span>Save As…</span></button>
+          <div class="gl-menu__separator" role="separator"></div>
+          <button class="gl-menu__item" role="menuitem" data-action="close"><span>Quit</span><kbd class="gl-menu__shortcut">Ctrl+Q</kbd></button>
+        </div>
+      </div>
+      <div class="gl-menubar__item">
+        <button class="gl-menubar__button" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-gl-mnemonic="e"><u>E</u>dit</button>
+        <div class="gl-menu" role="menu" hidden>
+          <button class="gl-menu__item" role="menuitem" data-action="undo"><span>Undo</span><kbd class="gl-menu__shortcut">Ctrl+Z</kbd></button>
+          <button class="gl-menu__item" role="menuitem" disabled><span>Redo</span><kbd class="gl-menu__shortcut">Ctrl+Shift+Z</kbd></button>
+          <div class="gl-menu__separator" role="separator"></div>
+          <button class="gl-menu__item" role="menuitem" data-action="edit"><img src="src/icons/edit.svg" alt=""><span>Properties…</span></button>
+          <button class="gl-menu__item" role="menuitem" data-action="remove"><img src="src/icons/remove.svg" alt=""><span>Remove</span><kbd class="gl-menu__shortcut">Del</kbd></button>
+        </div>
+      </div>
+      <div class="gl-menubar__item">
+        <button class="gl-menubar__button" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-gl-mnemonic="v"><u>V</u>iew</button>
+        <div class="gl-menu" role="menu" hidden>
+          <button class="gl-menu__item" role="menuitem" data-action="tab:0"><span>Widgets</span></button>
+          <button class="gl-menu__item" role="menuitem" data-action="tab:1"><span>Appearance</span></button>
+          <button class="gl-menu__item" role="menuitem" data-action="tab:2"><span>Dialogs</span></button>
+          <div class="gl-menu__separator" role="separator"></div>
+          <button class="gl-menu__item" role="menuitem" data-action="reset"><img src="src/icons/reset.svg" alt=""><span>Reset Layout</span></button>
+        </div>
+      </div>
+      <div class="gl-menubar__item">
+        <button class="gl-menubar__button" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-gl-mnemonic="h"><u>H</u>elp</button>
+        <div class="gl-menu" role="menu" hidden>
+          <button class="gl-menu__item" role="menuitem" data-action="help"><img src="src/icons/help.svg" alt=""><span>Widget Gallery Handbook</span><kbd class="gl-menu__shortcut">F1</kbd></button>
+          <div class="gl-menu__separator" role="separator"></div>
+          <button class="gl-menu__item" role="menuitem" data-action="about"><span>About Glacier UI</span></button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="gl-toolbar" role="toolbar" aria-label="Main toolbar">
+      <button class="gl-toolbar__button" data-action="add"><img class="gl-icon" src="src/icons/add.svg" alt="">Add</button>
+      <button class="gl-toolbar__button" data-action="open"><img class="gl-icon" src="src/icons/open.svg" alt="">Open</button>
+      <button class="gl-toolbar__button" data-action="edit"><img class="gl-icon" src="src/icons/edit.svg" alt="">Edit</button>
+      <button class="gl-toolbar__button" data-action="remove"><img class="gl-icon" src="src/icons/remove.svg" alt="">Remove</button>
+      <span class="gl-toolbar__separator" role="separator"></span>
+      <button class="gl-toolbar__button" data-action="reset"><img class="gl-icon" src="src/icons/reset.svg" alt="">Reset</button>
+      <span class="gl-spacer"></span>
+      <label class="gl-toolbar__label" for="scheme">Scheme</label>
+      <div class="gl-combo gl-combo--swatch" style="width: 160px">
+        <span class="gl-combo__swatch"></span>
+        <select id="scheme" data-gl-scheme-select>
+          <option value="glacier">Glacier</option>
+          <option value="graphite">Graphite</option>
+          <option value="meadow">Meadow</option>
+          <option value="ember">Ember</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="gl-window__body">
+      <div class="gl-tabs">
+        <div class="gl-tabs__list" role="tablist" aria-label="Gallery sections">
+          <button class="gl-tab" role="tab" id="tab-widgets" aria-controls="panel-widgets" aria-selected="true">Widgets</button>
+          <button class="gl-tab" role="tab" id="tab-appearance" aria-controls="panel-appearance">Appearance</button>
+          <button class="gl-tab" role="tab" id="tab-dialogs" aria-controls="panel-dialogs">Dialogs</button>
+        </div>
+
+        <!-- Widgets ------------------------------------------------------- -->
+        <div class="gl-tabs__panel" role="tabpanel" id="panel-widgets" aria-labelledby="tab-widgets">
+          <div class="gl-grid" style="--gl-gap: 18px 16px">
+
+            <fieldset class="gl-group">
+              <legend>Buttons</legend>
+              <div class="buttons-grid">
+                <button class="gl-button">Normal</button>
+                <button class="gl-button gl-button--default">Default</button>
+                <button class="gl-button" disabled>Disabled</button>
+
+                <label class="gl-check"><input type="checkbox" checked> Checked</label>
+                <label class="gl-check"><input type="radio" name="opt" checked> First option</label>
+
+                <label class="gl-check"><input type="checkbox"> Unchecked</label>
+                <label class="gl-check"><input type="radio" name="opt"> Second option</label>
+
+                <label class="gl-check"><input type="checkbox" disabled> Disabled</label>
+                <label class="gl-check"><input type="radio" name="opt-disabled" disabled> Disabled</label>
+
+                <button class="gl-button" aria-pressed="false"><b>Bold</b></button>
+                <button class="gl-button" aria-pressed="true"><i>Italic</i></button>
+                <button class="gl-button" aria-pressed="false"><u>Underline</u></button>
+              </div>
+            </fieldset>
+
+            <fieldset class="gl-group">
+              <legend>Applications</legend>
+              <div class="gl-listview-frame">
+                <table class="gl-listview" aria-label="Applications">
+                  <thead>
+                    <tr><th style="width: 58%">Name</th><th>Category</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="gl-listview__label"><img class="gl-icon" src="src/icons/web-browser.svg" alt="">Web Browser</span></td><td>Internet</td></tr>
+                    <tr aria-selected="true"><td><span class="gl-listview__label"><img class="gl-icon" src="src/icons/edit.svg" alt="">Text Editor</span></td><td>Accessories</td></tr>
+                    <tr><td><span class="gl-listview__label"><img class="gl-icon" src="src/icons/terminal.svg" alt="">Terminal</span></td><td>System</td></tr>
+                    <tr><td><span class="gl-listview__label"><img class="gl-icon" src="src/icons/folder.svg" alt="">File Manager</span></td><td>System</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </fieldset>
+
+            <fieldset class="gl-group">
+              <legend>Input fields</legend>
+              <div class="gl-form">
+                <label for="f-name">Name</label>
+                <input class="gl-textfield" id="f-name" value="New document">
+                <label for="f-format">Format</label>
+                <div class="gl-combo">
+                  <select id="f-format">
+                    <option>Plain text</option>
+                    <option>Rich text</option>
+                    <option>HTML</option>
+                    <option>OpenDocument</option>
+                  </select>
+                </div>
+                <label for="f-copies">Copies</label>
+                <input class="gl-textfield" id="f-copies" value="1" inputmode="numeric">
+              </div>
+            </fieldset>
+
+            <fieldset class="gl-group">
+              <legend>Sliders and progress</legend>
+              <div class="gl-meter-row">
+                <label for="s-volume">Volume</label>
+                <input type="range" class="gl-slider" id="s-volume" value="68" data-gl-output="#o-volume" data-gl-format="{value}%">
+                <output id="o-volume" for="s-volume">68%</output>
+
+                <label for="s-balance">Balance</label>
+                <input type="range" class="gl-slider" id="s-balance" value="50" data-gl-output="#o-balance" data-gl-format="{value}%">
+                <output id="o-balance" for="s-balance">50%</output>
+
+                <label for="p-progress">Progress</label>
+                <progress class="gl-progress" id="p-progress" max="100" value="72">72%</progress>
+                <span class="gl-meter-value" id="o-progress">72%</span>
+              </div>
+            </fieldset>
+
+          </div>
+        </div>
+
+        <!-- Appearance ---------------------------------------------------- -->
+        <div class="gl-tabs__panel" role="tabpanel" id="panel-appearance" aria-labelledby="tab-appearance" hidden>
+          <div class="gl-grid" style="--gl-gap: 18px 16px">
+            <fieldset class="gl-group">
+              <legend>Color scheme</legend>
+              <div class="gl-stack">
+                <label class="gl-check"><input type="radio" name="scheme" value="glacier" data-gl-scheme-select> Glacier</label>
+                <label class="gl-check"><input type="radio" name="scheme" value="graphite" data-gl-scheme-select> Graphite</label>
+                <label class="gl-check"><input type="radio" name="scheme" value="meadow" data-gl-scheme-select> Meadow</label>
+                <label class="gl-check"><input type="radio" name="scheme" value="ember" data-gl-scheme-select> Ember</label>
+              </div>
+            </fieldset>
+            <fieldset class="gl-group">
+              <legend>Palette</legend>
+              <div class="palette">
+                <span style="background: var(--gl-accent-hi)"></span>
+                <span style="background: var(--gl-accent)"></span>
+                <span style="background: var(--gl-accent-lo)"></span>
+                <span style="background: var(--gl-accent-edge)"></span>
+                <span style="background: var(--gl-window-bg)"></span>
+                <span style="background: var(--gl-border)"></span>
+              </div>
+              <p class="muted">Every widget reads these tokens from <code>src/css/tokens.css</code>.</p>
+            </fieldset>
+            <fieldset class="gl-group" style="grid-column: 1 / -1">
+              <legend>Notes</legend>
+              <textarea class="gl-textfield" aria-label="Notes">Double-click a title bar to shade the window. Drag the title bar to move it and the grip in the corner to resize it.</textarea>
+            </fieldset>
+          </div>
+        </div>
+
+        <!-- Dialogs ------------------------------------------------------- -->
+        <div class="gl-tabs__panel" role="tabpanel" id="panel-dialogs" aria-labelledby="tab-dialogs" hidden>
+          <div class="dialog-stage">
+            <section class="gl-window message-box" role="alertdialog" aria-labelledby="mb-title" aria-describedby="mb-text">
+              <header class="gl-titlebar">
+                <img class="gl-titlebar__icon" src="src/icons/warning.svg" alt="">
+                <h2 class="gl-titlebar__title" id="mb-title">Save Document</h2>
+                <div class="gl-titlebar__buttons">
+                  <button class="gl-titlebar__button" data-gl-window="close" aria-label="Close"></button>
+                </div>
+              </header>
+              <div class="message-box__body">
+                <img class="gl-icon gl-icon--48" src="src/icons/warning.svg" alt="">
+                <p id="mb-text">The document “New document” has been modified.<br>Do you want to save your changes or discard them?</p>
+              </div>
+              <div class="gl-window__footer">
+                <span class="gl-spacer"></span>
+                <button class="gl-button gl-button--default">Save</button>
+                <button class="gl-button">Discard</button>
+                <button class="gl-button">Cancel</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="gl-window__footer">
+      <button class="gl-button" data-action="help"><img class="gl-icon" src="src/icons/help.svg" alt="">Help</button>
+      <span class="gl-spacer"></span>
+      <button class="gl-button" data-action="close">Cancel</button>
+      <button class="gl-button" data-action="apply">Apply</button>
+      <button class="gl-button gl-button--default" data-action="close">OK</button>
+    </footer>
+
+    <div class="gl-statusbar">
+      <span class="gl-statusbar__text" id="status" role="status">Ready</span>
+      <span class="gl-sizegrip" aria-hidden="true"></span>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="demo/demo.js"></script>
+</body>
+</html>

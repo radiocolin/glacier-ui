@@ -1,0 +1,95 @@
+/* Layout for the Widget Gallery demo only — not part of the toolkit. */
+
+body {
+  margin: 0;
+}
+
+.gallery {
+  width: 800px;
+  max-width: 100%;
+}
+
+.buttons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+  padding-top: 4px;
+}
+
+/* Check boxes sit in column 1, radios in columns 2–3 (as in the reference). */
+.buttons-grid > .gl-check:has(input[type="checkbox"]) {
+  grid-column: 1;
+}
+
+.buttons-grid > .gl-check:has(input[type="radio"]) {
+  grid-column: 2 / 4;
+  padding-left: 18px;
+}
+
+.buttons-grid > .gl-check {
+  min-height: 24px;
+}
+
+.buttons-grid > .gl-button:nth-last-child(-n + 3) {
+  margin-top: 6px;
+}
+
+.gl-meter-row {
+  padding: 6px 0 2px;
+  row-gap: 16px;
+}
+
+.gl-form {
+  padding-top: 6px;
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.palette > span {
+  height: 32px;
+  border: 1px solid var(--gl-border);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.muted {
+  margin: 12px 0 0;
+  color: var(--gl-text-muted);
+  font-size: var(--gl-font-size-small);
+}
+
+.dialog-stage {
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+}
+
+.message-box {
+  width: 480px;
+  max-width: 100%;
+}
+
+.message-box__body {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 18px 18px 4px;
+}
+
+.message-box__body p {
+  margin: 4px 0 0;
+}
+
+@media (max-width: 720px) {
+  .gallery .gl-grid {
+    --gl-cols: 1;
+  }
+  .gallery .gl-toolbar {
+    flex-wrap: wrap;
+  }
+}

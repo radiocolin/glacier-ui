@@ -1,0 +1,65 @@
+/* Glacier UI — base. Everything is scoped under .gl so the toolkit can live
+   inside an existing site without restyling it. */
+
+.gl,
+.gl *,
+.gl *::before,
+.gl *::after {
+  box-sizing: border-box;
+}
+
+.gl {
+  font-family: var(--gl-font);
+  font-size: var(--gl-font-size);
+  line-height: 1.35;
+  color: var(--gl-text);
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+}
+
+.gl button,
+.gl input,
+.gl select,
+.gl textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* The classic dotted focus rectangle. */
+.gl :focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: 2px;
+}
+
+/* Keyboard accelerator: <u class="gl-mnemonic">F</u>ile */
+.gl-mnemonic,
+.gl u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+.gl-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gl-spacer {
+  flex: 1;
+}
+
+.gl-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.gl-icon--16 { width: 16px; height: 16px; }
+.gl-icon--32 { width: 32px; height: 32px; }
+.gl-icon--48 { width: 48px; height: 48px; }

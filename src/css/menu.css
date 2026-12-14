@@ -1,0 +1,107 @@
+/* Menu bar and popup menus. */
+
+.gl-menubar {
+  display: flex;
+  gap: 2px;
+  padding: 3px 6px;
+  flex: none;
+  background: var(--gl-window-bg);
+  user-select: none;
+}
+
+.gl-menubar__item {
+  position: relative;
+}
+
+.gl-menubar__button {
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--gl-radius);
+  background: none;
+}
+
+.gl-menubar__button:hover,
+.gl-menubar__button[aria-expanded="true"] {
+  border-color: var(--gl-accent-edge);
+  background: var(--gl-grad-accent);
+  color: var(--gl-accent-text);
+}
+
+.gl-menubar__button[aria-expanded="true"] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.gl-menubar__button:focus-visible {
+  outline-offset: -3px;
+}
+
+.gl-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 500;
+  min-width: 200px;
+  padding: 2px;
+  border: 1px solid var(--gl-border);
+  background: var(--gl-base);
+  box-shadow: var(--gl-shadow-popup);
+}
+
+.gl-menu[hidden] {
+  display: none;
+}
+
+.gl-menu__item {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 10px 3px 6px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.gl-menu__item > img {
+  width: 16px;
+  height: 16px;
+}
+
+.gl-menu__item:hover,
+.gl-menu__item:focus {
+  outline: none;
+  background: var(--gl-grad-accent);
+  color: var(--gl-accent-text);
+}
+
+.gl-menu__item:disabled {
+  color: var(--gl-text-disabled);
+  background: none;
+}
+
+.gl-menu__item > :first-child:not(img) {
+  grid-column: 2;
+}
+
+.gl-menu__shortcut {
+  padding-left: 24px;
+  font: inherit;
+  font-size: var(--gl-font-size-small);
+  color: var(--gl-text-muted);
+}
+
+.gl-menu__item:hover .gl-menu__shortcut,
+.gl-menu__item:focus .gl-menu__shortcut {
+  color: inherit;
+}
+
+.gl-menu__separator {
+  height: 2px;
+  margin: 3px 4px;
+  border-top: 1px solid var(--gl-border-light);
+  border-bottom: 1px solid var(--gl-highlight);
+}
