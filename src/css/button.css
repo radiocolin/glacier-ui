@@ -1,6 +1,8 @@
 /* Push buttons, toggle buttons, check boxes and radio buttons. */
 
 .gl-button {
+  color: var(--gl-text);
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
