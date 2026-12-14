@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Desktop widgets: analog clock, calendar, sticky note, tip of the day and a
+  KSysGuard-style system monitor (real frame rate and page uptime). Glass
+  cards, draggable, removable; widget column on wide screens, row below the
+  window otherwise, in-flow on phones.
+- Bigger, bolder minimize/maximize/close glyphs in title bars.
+- Fix: dragging a window or widget no longer jumps when the page scrolls.
+- `npm run check` covers the widgets and a wide-desktop size.
+
 ## v0.1.0 — 2026-12-14
 
 First release.

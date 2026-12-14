@@ -104,21 +104,22 @@
 }
 
 .gl-titlebar__button {
+  --gl-titlebar-glyph: calc(var(--gl-titlebar-button) * 0.68);
   width: var(--gl-titlebar-button);
   height: var(--gl-titlebar-button);
   padding: 0;
   border: 1px solid rgba(15, 35, 70, 0.55);
   border-radius: 4px;
-  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#ffffff, #e8edf4 55%, #d3dbe6);
+  background: var(--gl-icon) center / var(--gl-titlebar-glyph) no-repeat, linear-gradient(#ffffff, #e8edf4 55%, #d3dbe6);
   box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0, 0, 0, 0.25);
 }
 
 .gl-titlebar__button:hover {
-  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#ffffff, #f3f7fc 55%, #e0e8f3);
+  background: var(--gl-icon) center / var(--gl-titlebar-glyph) no-repeat, linear-gradient(#ffffff, #f3f7fc 55%, #e0e8f3);
 }
 
 .gl-titlebar__button:active {
-  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#c9d2de, #e6ebf1);
+  background: var(--gl-icon) center / var(--gl-titlebar-glyph) no-repeat, linear-gradient(#c9d2de, #e6ebf1);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
@@ -127,26 +128,26 @@
 }
 
 .gl-titlebar__button[data-gl-window="minimize"] {
-  --gl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='2' y='8' width='8' height='2' rx='.5' fill='%23243a5c'/%3E%3C/svg%3E");
+  --gl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1.5' y='8.3' width='9' height='2.2' rx='.6' fill='%23243a5c'/%3E%3C/svg%3E");
 }
 
 .gl-titlebar__button[data-gl-window="maximize"] {
-  --gl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='2.5' y='2.5' width='7' height='7' fill='none' stroke='%23243a5c' stroke-width='1.2'/%3E%3Crect x='2.5' y='2.5' width='7' height='1.6' fill='%23243a5c'/%3E%3C/svg%3E");
+  --gl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1.6' y='1.6' width='8.8' height='8.8' rx='.6' fill='none' stroke='%23243a5c' stroke-width='1.4'/%3E%3Crect x='1.6' y='1.6' width='8.8' height='2.4' fill='%23243a5c'/%3E%3C/svg%3E");
 }
 
 .gl-titlebar__button[data-gl-window="close"] {
-  --gl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3l-6 6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --gl-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 2.4l7.2 7.2M9.6 2.4l-7.2 7.2' stroke='%23fff' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E");
   border-color: #8e2216;
-  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#f39a86, #e0543b 50%, #c63a24);
+  background: var(--gl-icon) center / var(--gl-titlebar-glyph) no-repeat, linear-gradient(#f39a86, #e0543b 50%, #c63a24);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 1px rgba(0, 0, 0, 0.25);
 }
 
 .gl-titlebar__button[data-gl-window="close"]:hover {
-  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#f7b1a1, #ea6850 50%, #d2452d);
+  background: var(--gl-icon) center / var(--gl-titlebar-glyph) no-repeat, linear-gradient(#f7b1a1, #ea6850 50%, #d2452d);
 }
 
 .gl-titlebar__button[data-gl-window="close"]:active {
-  background: var(--gl-icon) center / 12px no-repeat, linear-gradient(#b3331f, #d9573f);
+  background: var(--gl-icon) center / var(--gl-titlebar-glyph) no-repeat, linear-gradient(#b3331f, #d9573f);
 }
 
 /* Window content regions */

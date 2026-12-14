@@ -90,6 +90,7 @@ submodules on its own.
 | Slider | `input[type=range].gl-slider` | `data-gl-output` / `data-gl-format` keep a label in sync |
 | Progress bar | `progress.gl-progress` | native |
 | List view | `.gl-listview-frame > table.gl-listview` | single selection, arrow keys; emits `gl-select`, `gl-activate` |
+| Desktop widgets | `.gl-widgets` › `section[data-gl-widget=clock\|calendar\|note\|tip\|monitor]` | rendered by JS; `data-gl-draggable` to move; close emits `gl-widget-close`; notes save to `localStorage` (`data-gl-note-id`) |
 | Layout helpers | `.gl-form`, `.gl-grid`, `.gl-stack`, `.gl-row`, `.gl-meter-row`, `.gl-spacer` | — |
 
 Color schemes: `setScheme('graphite')` from `glacier.js`, or any

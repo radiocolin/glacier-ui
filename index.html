@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Widget Gallery — Glacier UI</title>
-  <meta name="claude:search" content="A widget gallery for a retro mid-2000s desktop toolkit in the style of classic KDE. A draggable glossy blue window shows buttons, check boxes, tabs, a list view, text fields, sliders, a progress bar, menus and a toolbar. Color schemes switch between blue, graphite, green and orange.">
+  <meta name="claude:search" content="A widget gallery for a retro mid-2000s desktop toolkit in the style of classic KDE. A draggable glossy blue window shows buttons, check boxes, tabs, a list view, text fields, sliders, a progress bar, menus and a toolbar. Color schemes switch between blue, graphite, green and orange. Desktop widgets include an analog clock, calendar, sticky note, tip of the day and a system monitor.">
   <link rel="icon" href="src/icons/home.svg">
   <link rel="stylesheet" href="src/glacier.css">
   <link rel="stylesheet" href="demo/demo.css">
@@ -251,6 +251,16 @@
       <span class="gl-sizegrip" aria-hidden="true"></span>
     </div>
   </section>
+
+  <aside class="gl-widgets" aria-label="Desktop widgets">
+    <section data-gl-widget="clock" data-gl-draggable></section>
+    <section data-gl-widget="calendar" data-gl-draggable></section>
+    <section data-gl-widget="note" data-gl-note-id="gallery" data-gl-draggable>Buy milk
+Water the ficus
+Finish the widget toolkit ✓</section>
+    <section data-gl-widget="tip" data-gl-draggable></section>
+    <section data-gl-widget="monitor" data-gl-draggable></section>
+  </aside>
 </main>
 
 <script type="module" src="demo/demo.js"></script>

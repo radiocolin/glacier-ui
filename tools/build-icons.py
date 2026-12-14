@@ -28,6 +28,8 @@ M = {
     "public": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z",
     "public_land_w": "M11 19.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93z",
     "public_land_e": "M17.9 17.39c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z",
+    "bulb_base": "M9 21c0 .5.4 1 1 1h4c.6 0 1-.5 1-1v-1H9v1z",
+    "bulb_glass": "M12 2C8.1 2 5 5.1 5 9c0 2.4 1.2 4.5 3 5.7V17c0 .5.4 1 1 1h6c.6 0 1-.5 1-1v-2.3c1.8-1.3 3-3.4 3-5.7 0-3.9-3.1-7-7-7z",
     "terminal_frame": "M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16c1.1 0 2-.9 2-2V6a2 2 0 0 0-2-2zm0 14H4V8h16v10z",
     "terminal_prompt": "M7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z",
     "terminal_cursor": "M18 17h-6v-2h6v2z",
@@ -107,6 +109,12 @@ ICONS = {
         flat('<rect x="3.5" y="7.5" width="17" height="11" fill="#0d1014"/>'),
         layer(M["terminal_frame"], GRAPHITE),
         flat(f'<path d="{M["terminal_prompt"]}" fill="#5be35b"/><path d="{M["terminal_cursor"]}" fill="#e9eef3"/>'),
+    ],
+    "tip": [
+        layer(M["bulb_glass"], YELLOW),
+        flat('<path d="M10 17.5v-3.2l-1.6-2.2M14 17.5v-3.2l1.6-2.2" fill="none" stroke="#a86f00" stroke-width=".8" opacity=".8"/>'),
+        layer(M["bulb_base"], STEEL),
+        flat('<path d="M9 19.4h6" stroke="#59626c" stroke-width=".6"/>'),
     ],
     "warning": [
         flat('<rect x="10.5" y="9.5" width="3" height="9" fill="#222"/>'),

@@ -19,6 +19,7 @@ const axeSrc = fs.readFileSync(new URL('../node_modules/axe-core/axe.min.js', im
 const engines = { chromium, webkit, firefox };
 const contexts = {
   desktop: () => ({ viewport: { width: 1000, height: 820 }, deviceScaleFactor: 1 }),
+  wide: () => ({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1 }),
   phone: (name) =>
     name === 'firefox'
       ? { viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 1 } // Firefox can't emulate isMobile
@@ -59,6 +60,7 @@ for (const [ename, engine] of Object.entries(engines)) {
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: 'networkidle' });
     const phone = cname === 'phone';
+    const wide = cname === 'wide';
 
     await page.screenshot({ path: `${OUT}/${ename}-${cname}-1-widgets.png`, fullPage: phone });
 
@@ -99,7 +101,7 @@ for (const [ename, engine] of Object.entries(engines)) {
     if (phone) {
       await check(page, where, 'small touch targets (<32px)', () =>
         page.evaluate(() => {
-          const small = [...document.querySelectorAll('button, input, select, [role=tab], tbody tr')]
+          const small = [...document.querySelectorAll('button, input, select, [role=tab], .gl-listview tbody tr')]
             .filter((e) => e.offsetParent && !e.closest('[hidden]'))
             .map((e) => [e, (e.closest('label') ?? e).getBoundingClientRect()]) // a label's whole area is tappable
             .filter(([e, r]) => r.height < 32 || (r.width < 32 && e.type !== 'range'))
@@ -229,6 +231,57 @@ for (const [ename, engine] of Object.entries(engines)) {
         page.evaluate(() => getComputedStyle(document.querySelector('#gallery-icon')).display !== 'none' || 'icon hidden')
       );
       await page.locator('#gallery-icon').dblclick();
+    }
+
+    // Desktop widgets
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForTimeout(2500);
+    await check(page, where, 'widgets render', () =>
+      page.evaluate(() => {
+        const q = (s) => document.querySelector(s);
+        const errs = [];
+        if (!q('[data-gl-widget=clock] [data-hand=s]')?.getAttribute('transform')) errs.push('clock hands not set');
+        if (!q('.gl-clock__digital')?.textContent.trim()) errs.push('clock readout empty');
+        if (!q('.gl-calendar__grid [aria-current=date]')) errs.push('calendar has no today');
+        if (!q('.gl-tip__text')?.textContent) errs.push('tip empty');
+        if (!/\d+ fps/.test(q('[data-k=fps]')?.textContent)) errs.push(`monitor fps "${q('[data-k=fps]')?.textContent}"`);
+        if (!q('.gl-monitor__trace')?.getAttribute('d')) errs.push('monitor trace not drawn');
+        for (const w of document.querySelectorAll('[data-gl-widget]'))
+          if (!w.querySelector(':scope > .gl-widget__close')) errs.push(`${w.dataset.glWidget} has no close`);
+        return errs.length ? errs.join('; ') : true;
+      })
+    );
+    {
+      const month0 = await page.locator('.gl-calendar__month').textContent();
+      await page.locator('[data-gl-widget=calendar] [data-step="1"]').click();
+      const month1 = await page.locator('.gl-calendar__month').textContent();
+      await check(page, where, 'calendar next month', () => (month0 !== month1 ? true : `still ${month1}`));
+      const tip0 = await page.locator('.gl-tip__text').textContent();
+      await page.locator('[data-gl-widget=tip] .gl-widget__button').click();
+      await check(page, where, 'next tip', async () => ((await page.locator('.gl-tip__text').textContent()) !== tip0 ? true : 'unchanged'));
+      await page.locator('.gl-note__text').fill('remember me');
+      await page.reload({ waitUntil: 'networkidle' });
+      await check(page, where, 'note persists', async () => ((await page.locator('.gl-note__text').inputValue()) === 'remember me' || 'lost'));
+      if (!phone) {
+        const w = page.locator('[data-gl-widget=tip]');
+        await w.scrollIntoViewIfNeeded();
+        const b0 = await w.boundingBox();
+        await page.mouse.move(b0.x + 30, b0.y + 12);
+        await page.mouse.down();
+        await page.mouse.move(b0.x - 70, b0.y + 52, { steps: 5 });
+        await page.mouse.up();
+        const b1 = await w.boundingBox();
+        await check(page, where, 'drag moves widget', () =>
+          Math.abs(b1.x - (b0.x - 100)) < 3 && Math.abs(b1.y - (b0.y + 40)) < 3 ? true : `moved ${b1.x - b0.x},${b1.y - b0.y}`
+        );
+      }
+      await page.locator('[data-gl-widget=monitor]').hover().catch(() => {});
+      await page.locator('[data-gl-widget=monitor] .gl-widget__close').click();
+      await check(page, where, 'widget close', () => page.evaluate(() => document.querySelector('[data-gl-widget=monitor]').hidden || 'still visible'));
+      await page.evaluate(() => localStorage.clear());
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.waitForTimeout(2500);
+      await page.screenshot({ path: `${OUT}/${ename}-${cname}-6-widgets.png`, fullPage: true });
     }
 
     // axe accessibility (WCAG 2.1 A/AA)

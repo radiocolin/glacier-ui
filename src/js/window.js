@@ -3,7 +3,7 @@ import { once, emit } from './util.js';
 let zTop = 10;
 
 // Matches the breakpoint in adaptive.css where windows fill the screen.
-const narrow = matchMedia('(max-width: 640px)');
+export const narrow = matchMedia('(max-width: 640px)');
 
 /** Bring a window to the front and mark the others inactive. */
 export function focusWindow(win) {
@@ -14,7 +14,7 @@ export function focusWindow(win) {
 }
 
 /** Take a window out of normal flow so it can be moved and resized freely. */
-function float(win) {
+export function float(win) {
   if (win.dataset.glFloating) return;
   const parent = win.offsetParent ?? document.body;
   const r = win.getBoundingClientRect();
@@ -29,14 +29,17 @@ function float(win) {
   win.dataset.glFloating = '1';
 }
 
-function drag(e, onMove) {
+export function drag(e, onMove, onEnd) {
   e.preventDefault();
   const el = e.currentTarget;
   el.setPointerCapture(e.pointerId);
-  const sx = e.clientX;
-  const sy = e.clientY;
-  const move = (ev) => onMove(ev.clientX - sx, ev.clientY - sy);
+  // Page coordinates, so the item stays under the pointer even if lifting it
+  // out of the layout changes the page height and the scroll position jumps.
+  const sx = e.pageX;
+  const sy = e.pageY;
+  const move = (ev) => onMove(ev.pageX - sx, ev.pageY - sy);
   const up = () => {
+    onEnd?.();
     el.removeEventListener('pointermove', move);
     el.removeEventListener('pointerup', up);
     el.removeEventListener('pointercancel', up);

@@ -1,0 +1,438 @@
+/* Desktop widgets: frosted-glass gadgets that live on .gl-desktop.
+   Markup: <div class="gl-widgets"> <section class="gl-widget" data-gl-widget="clock"> …
+   See src/js/widgets.js for the kinds and their options. */
+
+/* Desktop layout: the window area, plus a widget column on wide screens and
+   a widget row below the window otherwise. */
+.gl-desktop {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+
+.gl-desktop > .gl-window {
+  z-index: 1;
+}
+
+.gl-widgets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+@media (min-width: 1180px) {
+  .gl-desktop:has(> .gl-widgets) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  /* Windows sit near the top rather than centring on the tall widget column. */
+  .gl-desktop:has(> .gl-widgets) > .gl-window {
+    margin-top: clamp(0px, 6vh, 64px);
+  }
+
+  .gl-desktop > .gl-widgets {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-self: start;
+    align-items: center;
+  }
+}
+
+/* ---- The glass card ----------------------------------------------------- */
+
+.gl-widget {
+  position: relative;
+  z-index: 0;
+  width: var(--gl-widget-width, 208px);
+  padding: 12px 14px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 11px;
+  background: linear-gradient(rgba(255, 255, 255, 0.86), rgba(236, 242, 250, 0.66));
+  -webkit-backdrop-filter: blur(8px) saturate(1.25);
+  backdrop-filter: blur(8px) saturate(1.25);
+  box-shadow:
+    0 0 0 1px rgba(20, 40, 80, 0.2),
+    0 8px 22px rgba(16, 36, 72, 0.24),
+    inset 0 1px 0 #fff;
+  touch-action: none;
+  user-select: none;
+}
+
+.gl-widget[hidden] {
+  display: none;
+}
+
+/* Glass highlight across the top half. */
+.gl-widget::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 52% 1px;
+  border-radius: 10px 10px 40% 40% / 10px 10px 18px 18px;
+  background: linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.05));
+  pointer-events: none;
+}
+
+.gl-widget > * {
+  position: relative;
+}
+
+.gl-widget.is-dragging {
+  box-shadow:
+    0 0 0 1px rgba(20, 40, 80, 0.25),
+    0 14px 30px rgba(16, 36, 72, 0.32),
+    inset 0 1px 0 #fff;
+}
+
+.gl-widget__title {
+  margin: 0 0 8px;
+  font-size: var(--gl-font-size-small);
+  font-weight: bold;
+  color: var(--gl-text-muted);
+}
+
+/* Remove button: a glossy red bead that appears on hover or focus. */
+.gl-widget__close {
+  position: absolute;
+  z-index: 2;
+  top: -9px;
+  right: -9px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #8e2216;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3l-6 6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 62% no-repeat,
+    linear-gradient(#f39a86, #e0543b 50%, #c63a24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 3px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.gl-widget:hover > .gl-widget__close,
+.gl-widget:focus-within > .gl-widget__close {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .gl-widget__close {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .gl-widget__close {
+    width: 32px;
+    height: 32px;
+    top: -12px;
+    right: -12px;
+  }
+}
+
+/* Small round buttons used inside widgets (calendar arrows, next tip). */
+.gl-widget__button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--gl-border);
+  border-radius: 12px;
+  background: var(--gl-grad-button);
+  box-shadow: var(--gl-shadow-raised);
+  font-size: var(--gl-font-size-small);
+}
+
+.gl-widget__button:hover {
+  border-color: var(--gl-hover-edge);
+  background: var(--gl-grad-button-hover);
+}
+
+.gl-widget__button:active {
+  background: var(--gl-grad-button-down);
+}
+
+@media (pointer: coarse) {
+  .gl-widget__button {
+    min-width: 36px;
+    height: 36px;
+    border-radius: 18px;
+  }
+}
+
+/* ---- Clock: a bare glossy face, no card --------------------------------- */
+
+.gl-widget--clock {
+  --gl-widget-width: 168px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  text-align: center;
+}
+
+.gl-widget--clock::before {
+  display: none;
+}
+
+.gl-clock {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(16, 36, 72, 0.35));
+}
+
+.gl-clock__tick {
+  stroke: #46505c;
+  stroke-width: 0.6;
+}
+
+.gl-clock__tick--major {
+  stroke: #1d2026;
+  stroke-width: 1.6;
+}
+
+.gl-clock__numeral {
+  fill: #2b313a;
+  font: bold 8px var(--gl-font);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.gl-clock__hand {
+  fill: #1f252d;
+}
+
+.gl-clock__hand--second {
+  fill: var(--gl-accent);
+}
+
+.gl-clock__cap {
+  fill: var(--gl-accent-lo);
+  stroke: #fff;
+  stroke-width: 0.6;
+}
+
+.gl-clock__digital {
+  display: inline-grid;
+  margin-top: 6px;
+  padding: 3px 12px;
+  border-radius: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 1px rgba(20, 40, 80, 0.18);
+  font-size: var(--gl-font-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Calendar ----------------------------------------------------------- */
+
+.gl-calendar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.gl-calendar__month {
+  flex: 1;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font-weight: bold;
+  text-align: center;
+}
+
+.gl-calendar__grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.gl-calendar__grid th {
+  padding: 2px 0 4px;
+  font-weight: normal;
+  color: var(--gl-text-muted);
+}
+
+.gl-calendar__grid td {
+  padding: 0;
+}
+
+.gl-calendar__grid td > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  margin: 1px auto;
+  border-radius: 4px;
+}
+
+.gl-calendar__grid .is-other {
+  color: var(--gl-text-disabled);
+}
+
+.gl-calendar__grid .is-weekend {
+  color: var(--gl-accent-lo);
+}
+
+.gl-calendar__grid [aria-current="date"] > span {
+  border: 1px solid var(--gl-accent-edge);
+  background: var(--gl-grad-accent);
+  color: var(--gl-accent-text);
+  font-weight: bold;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* ---- Sticky note -------------------------------------------------------- */
+
+.gl-widget--note {
+  padding: 16px 12px 14px;
+  border: 1px solid #d7b93a;
+  border-radius: 2px;
+  background: linear-gradient(#fff9b8, #fff07a 30%, #f6e35a);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 8px 18px rgba(60, 50, 0, 0.25), inset 0 1px 0 #fffde0;
+  rotate: -1.2deg;
+}
+
+.gl-widget--note::before {
+  /* a strip of tape holding it to the desktop */
+  inset: -10px auto auto 50%;
+  width: 64px;
+  height: 20px;
+  translate: -50% 0;
+  rotate: 3deg;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 2px;
+  background: linear-gradient(rgba(255, 255, 255, 0.75), rgba(240, 244, 248, 0.55));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.gl-widget--note .gl-widget__title {
+  color: #7a6510;
+}
+
+.gl-note__text {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 0;
+  border: 0;
+  background: repeating-linear-gradient(transparent 0 19px, rgba(160, 130, 0, 0.22) 19px 20px);
+  color: #3a3000;
+  font: 15px/20px "Comic Neue", "Comic Sans MS", "Chalkboard SE", "Marker Felt", var(--gl-font);
+  resize: none;
+  outline: none;
+  user-select: text;
+  cursor: text;
+}
+
+.gl-note__text:focus-visible {
+  outline: 1px dotted #7a6510;
+  outline-offset: 3px;
+}
+
+/* ---- Tip of the day ----------------------------------------------------- */
+
+.gl-tip {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 84px;
+}
+
+.gl-tip__icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.gl-tip__text {
+  margin: 0;
+  font-size: var(--gl-font-size-small);
+  line-height: 1.45;
+}
+
+.gl-tip__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--gl-text-muted);
+}
+
+/* ---- System monitor (KSysGuard-style trace) ----------------------------- */
+
+.gl-monitor__screen {
+  display: block;
+  width: 100%;
+  height: 64px;
+  border: 1px solid #0b0f0b;
+  border-radius: 3px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 45%),
+    #050805;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8), 0 1px 0 #fff;
+}
+
+.gl-monitor__grid {
+  stroke: rgba(70, 220, 90, 0.16);
+  stroke-width: 1;
+}
+
+.gl-monitor__trace {
+  fill: none;
+  stroke: #57f06a;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.gl-monitor__area {
+  fill: rgba(87, 240, 106, 0.16);
+}
+
+.gl-monitor__readout {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gl-monitor__readout dt {
+  color: var(--gl-text-muted);
+}
+
+.gl-monitor__readout dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* ---- Narrow screens ----------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .gl-widgets {
+    padding: 24px 12px 32px;
+  }
+
+  /* No free placement on a phone: widgets sit in the flow. */
+  .gl-widget[data-gl-draggable] {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    margin: 0 !important;
+  }
+}
