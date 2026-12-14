@@ -27,12 +27,24 @@ also the visual reference for the toolkit.
 
 ## Using it on a site
 
+Sites pull Glacier UI in as a **git submodule pinned to a release tag**, so the
+toolkit and the site are versioned separately. A site only changes when you move
+its pin.
+
+**Add it to a site** (once):
+
+```bash
+git submodule add https://github.com/radiocolin/glacier-ui.git assets/glacier-ui
+git -C assets/glacier-ui checkout v0.1.0
+git commit -am "Add Glacier UI v0.1.0"
+```
+
 ```html
-<link rel="stylesheet" href="glacier-ui/src/glacier.css">
+<link rel="stylesheet" href="/assets/glacier-ui/src/glacier.css">
 <body class="gl">
   …
   <script type="module">
-    import { init } from './glacier-ui/src/glacier.js';
+    import { init } from '/assets/glacier-ui/src/glacier.js';
     init();
   </script>
 </body>
@@ -40,6 +52,24 @@ also the visual reference for the toolkit.
 
 Everything is scoped under `.gl` and prefixed `gl-`, so it won't restyle the
 rest of a page.
+
+**Release a new version** (in this repo): commit, add a line to
+`CHANGELOG.md`, then tag and push:
+
+```bash
+git tag v0.2.0 && git push origin main v0.2.0
+```
+
+**Move a site to the new version** (in the site's repo):
+
+```bash
+git -C assets/glacier-ui fetch --tags && git -C assets/glacier-ui checkout v0.2.0
+git commit -am "Glacier UI v0.2.0"
+```
+
+A fresh clone of a site needs `git clone --recurse-submodules` (or
+`git submodule update --init` afterwards). GitHub Pages fetches public
+submodules on its own.
 
 ## Widgets
 
