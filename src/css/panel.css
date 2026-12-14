@@ -38,8 +38,12 @@
   font-weight: bold;
 }
 
+.gl-panel__start .gl-menubar__button:hover,
 .gl-panel__start .gl-menubar__button[aria-expanded="true"] {
+  border-color: var(--gl-accent-edge);
   border-radius: var(--gl-radius);
+  background: var(--gl-grad-accent);
+  color: var(--gl-accent-text);
 }
 
 .gl-panel .gl-menu {

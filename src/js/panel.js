@@ -48,6 +48,8 @@ export function initPanels(root = document) {
       const front = () =>
         windows()
           .filter((w) => !w.hidden && !w.classList.contains('is-minimized'))
+          // Highest z-index; among equals, the later one paints on top.
+          .reverse()
           .sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0))[0];
 
       const sync = () => {

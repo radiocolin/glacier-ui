@@ -69,6 +69,7 @@ export function minimize(win) {
   win.classList.remove('is-maximized');
   const next = [...document.querySelectorAll('.gl-window[data-gl-draggable]')]
     .filter((w) => w !== win && !w.hidden && !w.classList.contains('is-minimized'))
+    .reverse()
     .sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0))[0];
   if (next) focusWindow(next);
 }
