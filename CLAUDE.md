@@ -14,6 +14,8 @@ retro desktop interface for the user's websites, and this repo is its foundation
   style them. JS adds behaviour and emits `gl-*` CustomEvents that bubble.
 - Era fidelity matters: lit 1px top edges, soft vertical gradients, dotted focus
   rectangles, mnemonic underlines. No flat or modern-material looks.
-- Icons are original SVGs. Don't copy icons from existing icon themes.
+- Icons are built by `tools/build-icons.py` from Material Icons shapes (Apache-2.0)
+  with a glossy 2000s treatment. Add icons there and re-run it; keep
+  `src/icons/LICENSE-material.txt` alongside them.
 - `index.html` (the Widget Gallery) is the visual reference. Check changes there
   with `npm run dev`.

@@ -76,7 +76,20 @@ src/glacier.js      JS entry point: init(), setScheme(), focusWindow()
 src/css/tokens.css  colors, gradients, fonts and color schemes
 src/css/*.css       one file per widget family
 src/js/*.js         one module per behaviour
-src/icons/*.svg     original glossy 24px icons
+src/icons/*.svg     glossy 24px icons (generated — edit tools/build-icons.py)
+tools/              build-icons.py: renders the icon set
+```
+
+## Icons
+
+The icon shapes come from Google's [Material Icons](https://github.com/google/material-design-icons)
+(Apache License 2.0, copy in `src/icons/LICENSE-material.txt`).
+`tools/build-icons.py` adds the 2000s treatment: a gradient fill, a darker rim,
+a glass highlight and a drop shadow, plus extra layers for two-tone icons. To
+add an icon, paste its path into the script and run:
+
+```bash
+python3 tools/build-icons.py
 ```
 
 ## Roadmap toward the desktop

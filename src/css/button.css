@@ -114,9 +114,11 @@
 .gl-check > input[type="radio"]:checked {
   border-color: var(--gl-accent-edge);
   background:
-    radial-gradient(circle at 50% 40%, var(--gl-accent-hi) 0 1.5px, var(--gl-accent) 2.5px, var(--gl-accent-lo) 4px, transparent 4.6px),
-    radial-gradient(circle, transparent 0 6px, color-mix(in srgb, var(--gl-accent) 35%, transparent) 6.5px),
-    linear-gradient(#ffffff, #e9eef5);
+    /* glint on the dot */
+    radial-gradient(circle at 43% 38%, rgba(255, 255, 255, 0.85) 0 0.8px, rgba(255, 255, 255, 0) 2px),
+    /* the dot, centred, with a crisp edge */
+    radial-gradient(circle at 50% 50%, var(--gl-accent-hi) 0, var(--gl-accent) 2.6px, var(--gl-accent-lo) 4px, var(--gl-accent-edge) 4.6px, transparent 5.1px),
+    linear-gradient(#ffffff, #eceff3);
 }
 
 .gl-check > input:focus-visible {
