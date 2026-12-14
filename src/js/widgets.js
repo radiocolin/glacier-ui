@@ -40,7 +40,8 @@ import { emit } from './util.js';
  *
  * A kind registered after init() upgrades matching elements already on the
  * page, so an extension module can load at any time. Every widget gets a
- * remove button (emits a cancelable `gl-widget-close`) and emits
+ * remove button (emits a cancelable `gl-widget-close`; data-gl-removable=
+ * "false" leaves it off) and emits
  * `gl-widget-ready` once built.
  */
 
@@ -172,7 +173,8 @@ function buildWidget(el) {
     console.error(`Widget "${kind}" failed to render`, err);
   }
 
-  const close = document.createElement('button');
+  // data-gl-removable="false": a fixture, with no remove button.
+  const close = document.createElement(el.dataset.glRemovable === 'false' ? 'template' : 'button');
   close.className = 'gl-widget__close';
   close.type = 'button';
   close.setAttribute('aria-label', `Remove ${title}`);

@@ -1,0 +1,180 @@
+/* Notes (src/extras/notes/notes.js): a list beside a reading pane. */
+
+.gl-notes {
+  display: grid;
+  grid-template-columns: minmax(170px, 230px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+  padding-bottom: 10px;
+}
+
+.gl-notes__list {
+  overflow: auto;
+  border: 1px solid var(--gl-border);
+  background: var(--gl-base);
+  box-shadow: var(--gl-shadow-sunken);
+}
+
+.gl-notes__list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gl-notes__list li:nth-child(even) {
+  background: var(--gl-alt-base);
+}
+
+.gl-notes__list a {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.gl-notes__list a:hover {
+  background: color-mix(in srgb, var(--gl-accent) 12%, transparent);
+}
+
+.gl-notes__list a[aria-current="page"] {
+  background: var(--gl-grad-accent);
+  color: var(--gl-accent-text);
+}
+
+.gl-notes__list a:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -3px;
+}
+
+.gl-notes__list time {
+  font-size: var(--gl-font-size-small);
+  opacity: 0.8;
+}
+
+/* The page: white paper with comfortable type. */
+.gl-notes__doc {
+  overflow: auto;
+  padding: 18px 26px 28px;
+  border: 1px solid var(--gl-border);
+  background: var(--gl-base);
+  box-shadow: var(--gl-shadow-sunken);
+  line-height: 1.55;
+  outline: none;
+}
+
+.gl-notes__doc[aria-busy="true"] {
+  cursor: progress;
+}
+
+.gl-notes__doc > :first-child {
+  margin-top: 0;
+}
+
+.gl-notes__doc h1 {
+  margin: 0 0 4px;
+  font-size: 1.6em;
+  line-height: 1.2;
+}
+
+.gl-notes__doc h2,
+.gl-notes__doc h3 {
+  margin: 1.4em 0 0.4em;
+  line-height: 1.25;
+}
+
+.gl-notes__doc p,
+.gl-notes__doc ul,
+.gl-notes__doc ol {
+  max-width: 68ch;
+}
+
+.gl-notes__doc a {
+  color: var(--gl-accent-lo);
+}
+
+.gl-notes__doc img,
+.gl-notes__doc video {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--gl-border-light);
+  border-radius: var(--gl-radius);
+}
+
+.gl-notes__doc blockquote {
+  margin: 1em 0;
+  padding: 2px 14px;
+  border-left: 3px solid var(--gl-border-light);
+  color: var(--gl-text-muted);
+}
+
+.gl-notes__doc aside {
+  display: flex;
+  gap: 10px;
+  margin: 1em 0;
+  padding: 10px 14px;
+  max-width: 68ch;
+  border: 1px solid var(--gl-border-light);
+  border-radius: var(--gl-radius);
+  background: var(--gl-grad-chrome);
+  box-shadow: var(--gl-shadow-raised);
+}
+
+.gl-notes__doc aside > :first-child,
+.gl-notes__doc aside p:first-child {
+  margin-top: 0;
+}
+
+.gl-notes__doc aside p:last-child {
+  margin-bottom: 0;
+}
+
+.gl-notes__doc code {
+  padding: 0 3px;
+  border-radius: 2px;
+  background: var(--gl-alt-base);
+  font-size: 0.92em;
+}
+
+.gl-notes__doc pre {
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--gl-border-light);
+  background: var(--gl-alt-base);
+}
+
+.gl-notes__doc pre code {
+  padding: 0;
+  background: none;
+}
+
+.gl-notes__back {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .gl-notes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .gl-notes__list {
+    grid-row: 1 / -1;
+  }
+
+  .gl-notes.is-reading > .gl-notes__list,
+  .gl-notes:not(.is-reading) > .gl-notes__doc {
+    display: none;
+  }
+
+  .gl-notes.is-reading > .gl-notes__back {
+    display: inline-flex;
+    justify-self: start;
+  }
+
+  .gl-notes__doc {
+    padding: 14px 14px 22px;
+  }
+}

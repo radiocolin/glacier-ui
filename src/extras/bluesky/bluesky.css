@@ -1,0 +1,339 @@
+/* Bluesky profile viewer (src/extras/bluesky/bluesky.js). */
+
+.gl-bluesky {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 12px;
+}
+
+.gl-bluesky a {
+  color: var(--gl-accent-lo);
+}
+
+/* Profile */
+.gl-bluesky__profile {
+  flex: none;
+  padding-bottom: 8px;
+  border: 1px solid var(--gl-border);
+  border-radius: var(--gl-radius);
+  background: var(--gl-base);
+  box-shadow: var(--gl-shadow-raised);
+  overflow: hidden;
+}
+
+.gl-bluesky__profile[aria-busy="true"] {
+  min-height: 160px;
+}
+
+.gl-bluesky__banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  max-height: 140px;
+  object-fit: cover;
+  background: var(--gl-grad-accent);
+  border-bottom: 1px solid var(--gl-border-light);
+}
+
+.gl-bluesky__who {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin: -32px 12px 0;
+}
+
+.gl-bluesky__name {
+  margin: 0;
+  font-size: 1.25em;
+}
+
+.gl-bluesky__name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.gl-bluesky__name a:hover {
+  text-decoration: underline;
+}
+
+.gl-bluesky__handle {
+  color: var(--gl-text-muted);
+}
+
+.gl-bluesky__bio {
+  margin: 8px 12px 0;
+  white-space: pre-line;
+}
+
+.gl-bluesky__counts {
+  display: flex;
+  gap: 16px;
+  margin: 8px 12px 0;
+}
+
+.gl-bluesky__counts > div {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 4px;
+}
+
+.gl-bluesky__counts dt {
+  color: var(--gl-text-muted);
+}
+
+.gl-bluesky__counts dd {
+  margin: 0;
+  font-weight: bold;
+}
+
+.gl-bluesky__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gl-border-light);
+  object-fit: cover;
+}
+
+.gl-bluesky__avatar--big {
+  width: 72px;
+  height: 72px;
+  border: 3px solid var(--gl-base);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Feed: a sunken list of posts. */
+.gl-bluesky__feed {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--gl-border);
+  background: var(--gl-base);
+  box-shadow: var(--gl-shadow-sunken);
+}
+
+.gl-bluesky__feed[aria-busy="true"]:empty {
+  min-height: 200px;
+}
+
+.gl-bluesky__post {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 2px 10px;
+  padding: 10px 12px;
+}
+
+.gl-bluesky__post + .gl-bluesky__post {
+  border-top: 1px solid var(--gl-border-light);
+}
+
+.gl-bluesky__post:nth-child(even) {
+  background: var(--gl-alt-base);
+}
+
+.gl-bluesky__reason {
+  grid-column: 2;
+  color: var(--gl-text-muted);
+  font-size: var(--gl-font-size-small);
+}
+
+.gl-bluesky__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.gl-bluesky__author {
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gl-bluesky__meta .gl-bluesky__handle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gl-bluesky__time {
+  margin-left: auto;
+  color: var(--gl-text-muted) !important;
+  font-size: var(--gl-font-size-small);
+  text-decoration: none;
+}
+
+.gl-bluesky__time:hover {
+  text-decoration: underline;
+}
+
+.gl-bluesky__text {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Images: one at its own shape, or a grid of up to four. */
+.gl-bluesky__images {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-top: 8px;
+  max-width: 420px;
+}
+
+.gl-bluesky__images--1 {
+  grid-template-columns: 1fr;
+}
+
+.gl-bluesky__images a,
+.gl-bluesky__images > img {
+  display: block;
+}
+
+.gl-bluesky__images img {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--gl-border-light);
+  border-radius: var(--gl-radius);
+  background: var(--gl-alt-base);
+}
+
+.gl-bluesky__images--1 img {
+  aspect-ratio: auto;
+  object-fit: contain;
+  width: auto;
+  max-width: 100%;
+}
+
+.gl-bluesky__images--3 > a:first-child {
+  grid-row: span 2;
+}
+
+.gl-bluesky__images--3 > a:first-child img {
+  height: 100%;
+}
+
+.gl-bluesky__video {
+  position: relative;
+  justify-items: start;
+}
+
+.gl-bluesky__video::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6v12l10-6z' fill='%23fff'/%3E%3C/svg%3E") center / 60% no-repeat;
+}
+
+/* Link cards and quoted posts: raised boxes. */
+.gl-bluesky__card,
+.gl-bluesky__quote {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  max-width: 480px;
+  padding: 8px;
+  border: 1px solid var(--gl-border-light);
+  border-radius: var(--gl-radius);
+  background: var(--gl-grad-chrome);
+  color: inherit !important;
+  text-decoration: none;
+}
+
+.gl-bluesky__card:hover,
+.gl-bluesky__quote:hover {
+  border-color: var(--gl-hover-edge);
+}
+
+.gl-bluesky__card > img {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.gl-bluesky__card > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gl-bluesky__card > span > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--gl-text-muted);
+}
+
+.gl-bluesky__card small {
+  color: var(--gl-text-muted);
+}
+
+.gl-bluesky__quote {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gl-bluesky__quote > span:last-child {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Counts under a post. */
+.gl-bluesky__stats {
+  display: flex;
+  gap: 18px;
+  margin-top: 6px;
+  color: var(--gl-text-muted);
+  font-size: var(--gl-font-size-small);
+}
+
+.gl-bluesky__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gl-bluesky__stat::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  -webkit-mask: var(--gl-glyph) center / contain no-repeat;
+  mask: var(--gl-glyph) center / contain no-repeat;
+}
+
+.gl-bluesky__stat--replies {
+  --gl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.gl-bluesky__stat--reposts {
+  --gl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h11v5M17 17H6v-5M15 4l3 3-3 3M9 20l-3-3 3-3' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.gl-bluesky__stat--likes {
+  --gl-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20s-7-4.4-9-8.6C1.6 8.4 3.4 5 6.8 5c2 0 3.4 1.1 5.2 3 1.8-1.9 3.2-3 5.2-3 3.4 0 5.2 3.4 3.8 6.4-2 4.2-9 8.6-9 8.6z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.gl-bluesky__more {
+  display: flex;
+  justify-content: center;
+}
+
+.gl-bluesky__more[hidden] {
+  display: none;
+}

@@ -22,7 +22,7 @@ export function openWindow(win) {
     for (const w of document.querySelectorAll('.gl-window[data-gl-draggable]'))
       if (w !== win && !w.hidden && emit(w, 'gl-close', {}, true)) w.hidden = true;
   win.hidden = false;
-  win.classList.remove('is-shaded');
+  win.classList.remove('is-shaded', 'is-minimized');
   if (win.hasAttribute('data-gl-draggable')) focusWindow(win);
   emit(win, 'gl-window', { action: 'open' });
 }
@@ -55,6 +55,23 @@ export function initLaunchers(root = document) {
 }
 
 const coarse = matchMedia('(pointer: coarse)');
+
+/**
+ * Minimize: to the panel's task bar when the desktop has a panel (the window
+ * is kept, out of sight), otherwise roll it up to its title bar.
+ */
+export function minimize(win) {
+  if (!win.closest('.gl-desktop')?.querySelector(':scope > .gl-panel')) {
+    win.classList.toggle('is-shaded');
+    return;
+  }
+  win.classList.add('is-minimized');
+  win.classList.remove('is-maximized');
+  const next = [...document.querySelectorAll('.gl-window[data-gl-draggable]')]
+    .filter((w) => w !== win && !w.hidden && !w.classList.contains('is-minimized'))
+    .sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0))[0];
+  if (next) focusWindow(next);
+}
 
 /** Take a window out of normal flow so it can be moved and resized freely. */
 export function float(win) {
@@ -95,8 +112,9 @@ export function drag(e, onMove, onEnd, el = e.currentTarget) {
 
 /**
  * Windows. Title-bar buttons use data-gl-window="minimize|maximize|close".
- *  - minimize: shades the window (rolls it up to its title bar), as does
- *    double-clicking the title bar.
+ *  - minimize: to the panel's task bar if the desktop has one (see
+ *    panel.js), else shades the window (rolls it up to its title bar), as
+ *    double-clicking the title bar always does.
  *  - maximize: fills the viewport.
  *  - close: emits a cancelable `gl-close`, then hides the window.
  * Add data-gl-draggable to move by the title bar and resize by .gl-sizegrip.
@@ -114,7 +132,7 @@ export function initWindows(root = document) {
         win.classList.remove('is-shaded');
         win.classList.toggle('is-maximized');
       } else if (action === 'minimize') {
-        win.classList.toggle('is-shaded');
+        minimize(win);
       } else if (action === 'close') {
         if (emit(win, 'gl-close', {}, true)) win.hidden = true;
       }

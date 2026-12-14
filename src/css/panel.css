@@ -1,0 +1,171 @@
+/* Panel: the bar along the bottom of the desktop (src/js/panel.js), and the
+   desktop's icon column. */
+
+.gl-desktop:has(> .gl-panel) {
+  padding-bottom: calc(var(--gl-panel-height) + 24px);
+}
+
+.gl-panel {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 900;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: var(--gl-panel-height);
+  padding: 3px 4px;
+  border-top: 1px solid var(--gl-border);
+  background: var(--gl-grad-chrome);
+  box-shadow: inset 0 1px 0 var(--gl-highlight), 0 -1px 4px rgba(16, 36, 72, 0.18);
+  user-select: none;
+}
+
+/* Start menu: a menu bar of one, opening upward. */
+.gl-panel__start {
+  padding: 0;
+  background: none;
+}
+
+.gl-panel__start .gl-menubar__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 10px 0 6px;
+  border-color: var(--gl-border);
+  background: var(--gl-grad-button);
+  box-shadow: var(--gl-shadow-raised);
+  font-weight: bold;
+}
+
+.gl-panel__start .gl-menubar__button[aria-expanded="true"] {
+  border-radius: var(--gl-radius);
+}
+
+.gl-panel .gl-menu {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.gl-panel .gl-menu__item > .gl-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Task bar */
+.gl-panel__tasks {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 3px;
+  min-width: 0;
+}
+
+.gl-panel__task {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 180px;
+  min-width: 0;
+  padding: 0 8px;
+  border: 1px solid var(--gl-border-light);
+  border-radius: var(--gl-radius);
+  background: var(--gl-grad-button);
+  box-shadow: var(--gl-shadow-raised);
+}
+
+.gl-panel__task > .gl-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.gl-panel__task > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gl-panel__task:hover {
+  border-color: var(--gl-hover-edge);
+  background: var(--gl-grad-button-hover);
+}
+
+.gl-panel__task[aria-pressed="true"] {
+  border-color: var(--gl-border);
+  background: var(--gl-grad-button-down);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  font-weight: bold;
+}
+
+/* Tray */
+.gl-panel__clock {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid var(--gl-border-light);
+  border-radius: var(--gl-radius);
+  background: var(--gl-grad-sunken);
+  box-shadow: var(--gl-shadow-sunken);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Minimized windows wait in the task bar. */
+.gl-window.is-minimized {
+  display: none !important;
+}
+
+.gl-desktop:has(> .gl-panel) > .gl-window.is-maximized {
+  bottom: var(--gl-panel-height) !important;
+}
+
+/* Desktop icons, arranged: a column down the left that wraps into more. */
+.gl-desktop__icons {
+  position: absolute;
+  inset: 16px auto 16px 12px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 100px);
+  grid-auto-columns: 92px;
+  gap: 4px;
+}
+
+.gl-desktop:has(> .gl-panel) > .gl-desktop__icons {
+  bottom: calc(var(--gl-panel-height) + 16px);
+}
+
+.gl-desktop__icons > .gl-desktop-icon {
+  position: static;
+  justify-self: center;
+}
+
+@media (max-width: 640px) {
+  .gl-desktop:has(> .gl-panel) {
+    padding-bottom: var(--gl-panel-height);
+  }
+
+  /* A phone's home screen: icons in rows. */
+  .gl-desktop__icons {
+    inset: 20px 8px auto;
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    grid-auto-rows: 104px;
+  }
+
+  .gl-desktop:has(> .gl-window[data-gl-draggable]:not([hidden]):not(.is-minimized)) > .gl-desktop__icons {
+    display: none;
+  }
+
+  /* Task buttons show their icons only. */
+  .gl-panel__task {
+    flex: 0 0 auto;
+  }
+
+  .gl-panel__task > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

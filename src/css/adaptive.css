@@ -32,7 +32,7 @@
   }
 
   /* Desktop icons only show once no window covers the screen. */
-  .gl-desktop:has(> .gl-window[data-gl-draggable]:not([hidden])) > .gl-desktop-icon {
+  .gl-desktop:has(> .gl-window[data-gl-draggable]:not([hidden]):not(.is-minimized)) > .gl-desktop-icon {
     display: none;
   }
 

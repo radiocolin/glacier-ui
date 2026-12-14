@@ -48,6 +48,7 @@
   --gl-titlebar-height: 31px;
   --gl-titlebar-button: 22px;
   --gl-slider-thumb: 17px;
+  --gl-panel-height: 38px;
 }
 
 /* Touch screens: same look, bigger targets (≈44px where it matters). */
@@ -60,6 +61,7 @@
     --gl-titlebar-height: 40px;
     --gl-titlebar-button: 32px;
     --gl-slider-thumb: 26px;
+    --gl-panel-height: 50px;
   }
 }
 
