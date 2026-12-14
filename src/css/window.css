@@ -37,6 +37,9 @@ body:has(> .gl-desktop) {
   border: 1px solid var(--gl-title-edge);
   border-radius: 7px 7px 3px 3px;
   box-shadow: var(--gl-shadow-window);
+  /* Keep what's inside (tabs, sticky headers) stacked inside the window,
+     so it can't show through a window in front. */
+  isolation: isolate;
 }
 
 .gl-window[hidden] {
