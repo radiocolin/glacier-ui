@@ -7,6 +7,7 @@ import { emit } from './util.js';
  *
  *   <section data-gl-widget="clock"></section>
  *   <section data-gl-widget="note" data-gl-note-id="home">Default text</section>
+ *   <section data-gl-widget="note" data-gl-readonly>Text to read, not edit</section>
  *   <section data-gl-widget="tip"><ul><li>Your own tips…</li></ul></section>
  *   <section data-gl-widget="card" data-gl-title="Hello">Any HTML</section>
  *
@@ -384,8 +385,14 @@ registerWidget('note', {
     area.className = 'gl-note__text';
     area.setAttribute('aria-label', ctx.title);
     area.spellcheck = false;
-    area.value = ctx.store.get('text', null) ?? holder.textContent.trim();
-    area.addEventListener('input', () => ctx.store.set('text', area.value));
+    // data-gl-readonly: a note for reading (the page's own text, not saved).
+    if (ctx.data.glReadonly !== undefined && ctx.data.glReadonly !== 'false') {
+      area.readOnly = true;
+      area.value = holder.textContent.trim();
+    } else {
+      area.value = ctx.store.get('text', null) ?? holder.textContent.trim();
+      area.addEventListener('input', () => ctx.store.set('text', area.value));
+    }
     el.append(area);
   },
 });
