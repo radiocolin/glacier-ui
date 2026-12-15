@@ -58,6 +58,10 @@ body:has(> .gl-desktop) {
   inset: 0 !important;
   width: auto !important;
   height: auto !important;
+  /* Whatever placed the window (margins, grid alignment) lets go. */
+  margin: 0 !important;
+  justify-self: stretch !important;
+  align-self: stretch !important;
   border-radius: 0;
   z-index: 1000;
 }
