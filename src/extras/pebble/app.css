@@ -48,3 +48,23 @@
   max-height: 360px;
   overflow: auto;
 }
+
+/* Filling (data-gl-max-scale above 1): the app has its own height, and the
+   list uses all of it. */
+@media (min-width: 641px) {
+  .gl-pebble--fill {
+    flex-wrap: nowrap;
+    min-height: 0;
+  }
+
+  .gl-pebble--fill .gl-pebble__side {
+    align-self: stretch;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .gl-pebble--fill .gl-listview-frame {
+    min-height: 0;
+    max-height: none;
+  }
+}

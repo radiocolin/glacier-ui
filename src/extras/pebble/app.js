@@ -1,5 +1,6 @@
 import { PebbleWatch } from './pebble.js';
 import { initListviews } from '../../js/listview.js';
+import { narrow } from '../../js/window.js';
 
 /**
  * Watch showcase app: real Pebble watchfaces and apps, running on PebbleOS in
@@ -25,6 +26,8 @@ import { initListviews } from '../../js/listview.js';
  * - data-gl-location: latitude,longitude reported to apps (weather, sky,
  *   tides). The visitor can switch to their own with the location button.
  * - data-gl-label: the device's accessible name (default "Watch").
+ * - data-gl-max-scale: how far the watch may grow to fill the app (default 1).
+ *   Above 1, give the app a height of its own, such as flex: 1 in a window.
  * - data-gl-heading: the list's heading (default "Watchface").
  * - data-gl-location-button: that button's text; empty for no button.
  * - data-gl-skin: the watch's colourway: pt2-br (black and red, default),
@@ -134,13 +137,17 @@ export function mountPebbleApp(el, options = {}) {
   let location = options.location ?? null;
 
   // A whole number of device pixels per watch pixel, keeping the screen
-  // crisp: actual size (one CSS pixel), smaller only when it doesn't fit.
-  // The artwork is 293 x 432.
+  // crisp: up to maxScale CSS pixels, smaller when it doesn't fit. Filling,
+  // it goes by the app's own height, beside the list. The artwork is 293 x 432.
+  const maxScale = Math.max(1, Number(options.maxScale ?? el.dataset.glMaxScale) || 1);
+  const filling = () => maxScale > 1 && !narrow.matches;
+  el.classList.toggle('gl-pebble--fill', maxScale > 1);
   const fit = () => {
     const dpr = devicePixelRatio || 1;
-    const wide = (el.clientWidth - 16) / 293;
-    const tall = (window.innerHeight - 220) / 432;
-    const px = Math.max(0.5, Math.floor(Math.min(1, wide, tall) * dpr) / dpr);
+    const fill = filling();
+    const wide = (el.clientWidth - 16 - (fill ? 208 : 0)) / 293;
+    const tall = (fill ? el.clientHeight - 12 : window.innerHeight - 220) / 432;
+    const px = Math.max(0.5, Math.floor(Math.min(fill ? maxScale : 1, wide, tall) * dpr) / dpr);
     if (device.style.getPropertyValue('--gl-pebble-px') !== `${px}px`) device.style.setProperty('--gl-pebble-px', `${px}px`);
   };
 
@@ -180,11 +187,13 @@ export function mountPebbleApp(el, options = {}) {
       start();
     } else if (!el.offsetParent) stop();
   }).observe(device);
-  // Width only matters, and resizing the watch must not re-trigger this.
-  let lastWidth = 0;
+  // Resizing the watch must not re-trigger this, so height only counts when
+  // it's the app's own rather than the watch's.
+  let last = '';
   new ResizeObserver(() => {
-    if (el.clientWidth === lastWidth) return;
-    lastWidth = el.clientWidth;
+    const size = `${el.clientWidth} ${filling() ? el.clientHeight : ''}`;
+    if (size === last) return;
+    last = size;
     requestAnimationFrame(fit);
   }).observe(el);
   addEventListener('resize', () => requestAnimationFrame(fit));
