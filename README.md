@@ -185,7 +185,9 @@ is not needed by a site.
 
 A window is an app: give a desktop icon `data-gl-launch="#window-id"` and
 double-click (tap on touch screens, Enter on the keyboard) opens it. On a
-phone, opening one closes the others. `openWindow(win)` does the same from
+phone, opening one closes the others. With `data-gl-cascade` on the desktop,
+windows opened over others step down and right of them; `gl-window--fill`
+makes a window fill the desktop inside its padding. `openWindow(win)` does the same from
 script.
 
 ### Pebble watch app

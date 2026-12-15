@@ -21,10 +21,61 @@ export function openWindow(win) {
   if (narrow.matches)
     for (const w of document.querySelectorAll('.gl-window[data-gl-draggable]'))
       if (w !== win && !w.hidden && emit(w, 'gl-close', {}, true)) w.hidden = true;
+  const opening = win.hidden;
   win.hidden = false;
   win.classList.remove('is-shaded', 'is-minimized');
+  if (opening) cascade(win);
   if (win.hasAttribute('data-gl-draggable')) focusWindow(win);
   emit(win, 'gl-window', { action: 'open' });
+}
+
+const STEP = 32;
+
+/**
+ * On a desktop with data-gl-cascade, a window opened over others goes a step
+ * down and right of them, so every title bar stays in reach. Alone, it goes
+ * where the CSS puts it. A window the user has moved stays where they left it.
+ */
+function cascade(win) {
+  const desktop = win.parentElement;
+  if (!desktop?.matches('.gl-desktop[data-gl-cascade]') || narrow.matches || win.dataset.glFloating) return;
+  win.classList.remove('is-cascaded');
+  win.style.setProperty('--gl-cascade', '0px');
+  const others = [...desktop.querySelectorAll(':scope > .gl-window[data-gl-draggable]')]
+    .filter((w) => w !== win && !w.hidden && !w.classList.contains('is-minimized'))
+    .reverse()
+    .sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0));
+  // A maximized window has no useful place to step from.
+  const placed = others.filter((w) => !w.classList.contains('is-maximized')).map((w) => w.getBoundingClientRect());
+  if (!placed.length) return;
+
+  const d = desktop.getBoundingClientRect();
+  const pad = getComputedStyle(desktop);
+  const left = d.left + parseFloat(pad.paddingLeft);
+  const top = d.top + parseFloat(pad.paddingTop);
+  const taken = (x, y) => placed.some((r) => Math.abs(r.left - x) < STEP / 2 && Math.abs(r.top - y) < STEP / 2);
+
+  // A filling window gives up the step in size: the first free one of six.
+  if (win.classList.contains('gl-window--fill')) {
+    let n = 0;
+    while (n < 6 && taken(left + n * STEP, top + n * STEP)) n++;
+    if (n === 6) n = placed.length % 6;
+    win.style.setProperty('--gl-cascade', `${n * STEP}px`);
+    return;
+  }
+
+  // Others step from the window in front, as far as there's room, and start
+  // again at the left once they reach the right.
+  const r = win.getBoundingClientRect();
+  const maxX = Math.max(left, d.right - parseFloat(pad.paddingRight) - r.width);
+  const maxY = Math.max(top, d.bottom - parseFloat(pad.paddingBottom) - r.height);
+  const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+  let x = clamp(placed[0].left + STEP, left, maxX);
+  const y = clamp(placed[0].top + STEP, top, maxY);
+  if (taken(x, y)) for (x = left; x + STEP <= maxX && taken(x, y); ) x += STEP;
+  win.style.setProperty('--gl-cascade-x', `${x - left}px`);
+  win.style.setProperty('--gl-cascade-y', `${y - top}px`);
+  win.classList.add('is-cascaded');
 }
 
 /**
@@ -89,6 +140,7 @@ export function float(win) {
     width: `${r.width}px`,
     margin: '0',
   });
+  if (win.classList.contains('gl-window--fill')) win.style.height = `${r.height}px`;
   win.dataset.glFloating = '1';
 }
 

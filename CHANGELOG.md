@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Desktop: `data-gl-cascade` steps each newly opened window down and right of
+  the ones already open; `gl-window--fill` fills the desktop's padding box.
 - Dashboard: a full-screen layer you summon over the desktop (in the spirit
   of Mac OS X Tiger) holding desktop widgets: analog clock, calendar, sticky
   note, tip of the day and a KSysGuard-style monitor (real frame rate, page

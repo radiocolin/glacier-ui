@@ -53,6 +53,19 @@ body:has(> .gl-desktop) {
   max-height: 100%;
 }
 
+/* Fills the desktop inside its padding, less its step in a cascade. */
+.gl-desktop > .gl-window--fill {
+  place-self: end;
+  width: calc(100% - var(--gl-cascade, 0px));
+  height: calc(100% - var(--gl-cascade, 0px));
+}
+
+/* Placed by the cascade (data-gl-cascade on the desktop; see window.js). */
+.gl-desktop > .gl-window.is-cascaded {
+  place-self: start;
+  margin: var(--gl-cascade-y) 0 0 var(--gl-cascade-x);
+}
+
 .gl-window.is-maximized {
   position: fixed !important;
   inset: 0 !important;
